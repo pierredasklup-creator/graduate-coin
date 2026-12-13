@@ -1,0 +1,404 @@
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd28a"/><stop offset=".5" stop-color="#f7931a"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient>
+<linearGradient id="lgf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".45" stop-color="#c9b9ff"/><stop offset="1" stop-color="#f7931a"/></linearGradient>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#f7931a" stroke-opacity=".3" stroke-width="2"/></pattern>
+<symbol id="mark" viewBox="0 0 34 34"><path d="M17 4 L32 11.5 L17 19 L2 11.5 Z" fill="url(#lg)"/><path d="M8 15.6 V22 C8 26 26 26 26 22 V15.6 L17 20.2 Z" fill="#efe3cc"/><path d="M17 11.5 L29 13.6 V22" stroke="#efe3cc" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="27" y="22" width="4.2" height="4.2" rx=".8" fill="#ffd28a"/></symbol>
+</defs></svg>
+<div id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Graduate home"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg><span class="wm">GRAD<span class="dot">•</span>UATE</span></a>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#board">Board</a>
+      <a href="#launch">Launch</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="height" title="Sample Bitcoin block height"><i aria-hidden="true"></i><span>BTC <span class="hgt">979,412</span></span></div>
+    <button class="btn sm ghost menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <button class="btn sm pri" id="walletBtn" aria-haspopup="dialog">Connect wallet</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- HOME -->
+<div data-view="home" hidden>
+  <section class="story" id="story" aria-label="How a coin graduates">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <video id="filmBg" muted playsinline preload="auto" poster="media/graduation-poster.jpg" aria-hidden="true" hidden></video>
+      <div class="chap hero" data-a="-1" data-b=".11">
+        <h1>Launch on Solana.<span class="l2"><span class="hot">Graduate</span> to Bitcoin.</span></h1>
+        <div class="runeline" aria-label="Example rune name GRAD•UATE•COIN" id="heroRune">GRAD<span class="sp">•</span>UATE<span class="sp">•</span>COIN</div>
+        <p class="lede">Coins trade on a bonding curve. When the curve fills, Graduate etches a real Rune on Bitcoin and backs every SPL token one-to-one from a public reserve.</p>
+        <div class="ctas"><a class="btn pri" href="#board">Browse the board <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="#launch">Launch a coin</a></div>
+      </div>
+      <div class="chap" data-a=".12" data-b=".28" aria-hidden="true">
+        <span class="tag f">Solana · launch</span>
+        <h2>Born on Solana</h2>
+        <p>Pick a name, a ticker and the Rune name it will carry. The coin mints as an SPL token with 800M tokens waiting on its curve. No presale, no team allocation.</p>
+        <div class="readout"><div><b>0.02 SOL</b><span>to launch</span></div><div><b>1,000,000,000</b><span>fixed supply</span></div></div>
+      </div>
+      <div class="chap" data-a=".28" data-b=".48" aria-hidden="true">
+        <span class="tag f">Solana · bonding curve</span>
+        <h2>The curve does the pricing</h2>
+        <p>Every buy pushes the price up a constant-product curve. It starts cool and heats up as SOL flows in.</p>
+        <div class="readout"><div><b id="rdSol">0.0 SOL</b><span>raised of 80</span></div><div><b id="rdCap" class="hot">25.9 SOL</b><span>market cap</span></div></div>
+      </div>
+      <div class="chap" data-a=".48" data-b=".64" aria-hidden="true">
+        <span class="tag">Graduation</span>
+        <h2>80 SOL. The curve freezes.</h2>
+        <p>The fill ends trading on the curve and fires a graduation event. The etching worker reveals the Rune in the next Bitcoin block.</p>
+        <div class="readout"><div><b class="hgt">979,412</b><span>Bitcoin block</span></div><div><b>6 / 6</b><span>commit confirmations</span></div></div>
+      </div>
+      <div class="chap" data-a=".64" data-b=".80" aria-hidden="true">
+        <span class="tag">Bitcoin · etching</span>
+        <div class="decode" id="decode">GRAD•UATE•COIN</div>
+        <p>A Runestone in OP_RETURN names the Rune, sets divisibility and symbol, and premines the full supply to the public reserve.</p>
+        <div class="readout"><div><b id="rdConf">1</b><span>confirmations</span></div><div><b>OP_13</b><span>runestone tag</span></div></div>
+      </div>
+      <div class="chap" data-a=".80" data-b="2" aria-hidden="true">
+        <span class="tag">Both chains</span>
+        <h2>Burn it or lock it. <span class="hot">Any time.</span></h2>
+        <p>Burn SPL to receive the native Rune at your Taproot address. Send the Rune back to mint SPL again. The reserve proves one-to-one every block.</p>
+        <div class="ctas"><a class="btn pri" href="#board">See coins on the curve <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="#docs-proof">Proof and limits</a></div>
+      </div>
+      <nav class="rail" id="rail" aria-label="Story chapters"></nav>
+      <div class="cue" id="cue" aria-hidden="true"><i></i>Scroll to graduate</div>
+      <button class="btn sm ghost motion-btn" id="motionBtn" aria-pressed="false">Pause motion</button>
+    </div>
+  </section>
+  <ol class="vh">
+    <li>Launch: a coin mints on Solana as an SPL token with 800 million tokens on a bonding curve, for 0.02 SOL.</li>
+    <li>Curve: buys raise the price along a constant-product curve, from about 25.9 to 385.7 SOL market cap.</li>
+    <li>Graduation: at 80 SOL the curve freezes and a graduation event is emitted.</li>
+    <li>Etching: a Runestone in OP_RETURN etches the Rune and premines the supply to the reserve.</li>
+    <li>Both ways: burn SPL to receive the Rune at a Taproot address, or lock the Rune to mint SPL.</li>
+  </ol>
+
+  <div class="ticker" id="ticker" aria-label="Recent activity (sample)"><div class="track" id="tickTrack"></div></div>
+
+  <section class="band" aria-labelledby="liveH">
+    <div class="wrap">
+      <div class="band-h" data-rv><div><h2 id="liveH">On the board <span class="hot">now</span></h2><p>The closest curve to graduation, and the coins chasing it. Sample data, trading live.</p></div><a class="btn" href="#board">Full board <span class="arr" aria-hidden="true">→</span></a></div>
+      <div id="spot" data-rv="s"></div>
+      <div class="grid" id="homeGrid"></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="filmH" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="band-h" data-rv><div><h2 id="filmH">Watch a coin <span class="hot">graduate</span></h2><p>The whole route in twenty seconds: launch on Solana, the curve heating up, the graduation block, the Rune etching and the two-way bridge.</p></div></div>
+      <div class="filmbox" data-rv="s">
+        <video id="film" src="media/graduation-film.mp4" poster="media/graduation-poster.jpg" muted loop playsinline preload="metadata" aria-label="Animated film: a coin rides a bonding curve, flies into a Bitcoin block and is etched as a Rune, then tokens move both ways between Solana and Bitcoin"></video>
+        <span class="filmcap" id="filmCap" aria-hidden="true">Intro</span>
+        <button class="btn sm filmbtn" id="filmBtn" aria-pressed="false">Play film</button>
+        <div class="filmbar" aria-hidden="true"><i id="filmBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall" aria-labelledby="wallH">
+    <h2 id="wallH" class="vh">Rune names already graduated and waiting on curves</h2>
+    <div class="row" data-sp="-1"></div>
+    <div class="row" data-sp="1"></div>
+    <div class="row" data-sp="-.6"></div>
+    <p class="cap wrap">Glowing names are etched on Bitcoin. Dark names are still on their curves.</p>
+  </section>
+
+  <section class="band" aria-labelledby="chainH">
+    <div class="wrap">
+      <div class="band-h" data-rv><div><h2 id="chainH">Two chains, <span class="hot">one heartbeat</span></h2><p>Solana slots tick every 400ms. Bitcoin blocks land about every ten minutes, and some of them carry a graduation.</p></div></div>
+      <div class="chain" data-rv>
+        <div class="slot"><span>Solana slot</span><b id="slotN">312,448,901</b><span style="display:block;margin-top:12px">Curve trades settle here, about 0.4s each.</span></div>
+        <div><div class="blocks" id="blocks" aria-label="Recent Bitcoin blocks (sample)"></div><p class="hint" style="margin-top:8px">Newest block on the left. Gold blocks carry a Rune etching from Graduate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="vaultH" style="padding-top:0">
+    <div class="wrap vault">
+      <div class="dial" data-rv="s" id="dial"></div>
+      <div data-rv>
+        <h2 id="vaultH">The reserve is one <span class="hot">public address</span></h2>
+        <p class="lede" style="margin-top:16px">Every graduated Rune's full supply sits at one Taproot address. For each coin, the Rune balance there must equal the SPL supply on Solana. We publish both numbers every block, and you can check them yourself.</p>
+        <div class="addr" style="margin:20px 0 16px"><code class="resAddr"></code><button class="btn sm" data-copy="reserve">Copy</button></div>
+        <div class="scroll"><table class="ptable"><caption class="vh">Reserve balances against SPL supply (sample data)</caption><thead><tr><th scope="col">Rune</th><th scope="col">Reserve</th><th scope="col">SPL supply</th><th scope="col">Match</th></tr></thead><tbody id="proofRows"></tbody></table></div>
+        <p style="margin-top:16px"><a href="#docs-proof">How to verify the reserve →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta" data-rv="s">
+        <div><h2>Your coin's <span class="hot">graduation day</span> starts here</h2><p class="lede" style="margin-top:16px">Choose a name and the Rune it becomes. Launch the curve in under a minute.</p><div class="ctas"><a class="btn pri" href="#launch">Launch a coin <span class="arr" aria-hidden="true">→</span></a><a class="btn" href="#docs">Read the dossier</a></div></div>
+        <div class="coinwrap" id="ctaCoin"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOARD -->
+<div data-view="board" hidden>
+  <section class="wrap" style="padding-block:40px 80px" aria-labelledby="boardH">
+    <div class="band-h"><div><h1 id="boardH" style="font-size:clamp(36px,5vw,64px)">The <span class="hot">board</span></h1><p>Every launch, its curve, and the Runes that already graduated. Sample data, trading live.</p></div><a class="btn pri" href="#launch">Launch a coin</a></div>
+    <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px">
+      <div class="tabs" role="group" aria-label="Filter launches" id="filters" style="margin:0">
+        <button aria-pressed="true" data-f="all">All</button>
+        <button aria-pressed="false" data-f="curve">On curve</button>
+        <button aria-pressed="false" data-f="near">Near graduation</button>
+        <button aria-pressed="false" data-f="grad">Graduated</button>
+      </div>
+      <div class="field" style="flex:1;min-width:200px;max-width:340px"><label for="q" class="vh">Search by name, ticker or rune</label><input id="q" type="search" placeholder="Search name, ticker or rune" autocomplete="off"></div>
+      <div class="field"><label for="sort" class="vh">Sort</label><select id="sort" style="width:auto"><option value="progress">Sort: curve progress</option><option value="mcap">Sort: market cap</option><option value="new">Sort: newest</option></select></div>
+    </div>
+    <p class="vh" aria-live="polite" id="boardCount"></p>
+    <div class="grid" id="boardGrid"></div>
+  </section>
+</div>
+
+<!-- COIN -->
+<div data-view="coin" hidden><div class="wrap" id="coinRoot"></div></div>
+
+<!-- LAUNCH -->
+<div data-view="launch" hidden>
+  <section class="wrap" aria-labelledby="launchH">
+    <div class="lgrid">
+      <div>
+        <h1 id="launchH" style="font-size:clamp(36px,5vw,64px)">Launch a <span class="hot">coin</span></h1>
+        <p class="lede" style="margin:16px 0 28px">Your coin starts life as an SPL token on a curve. The Rune details below are fixed now and etched on Bitcoin if the curve fills.</p>
+        <form id="launchForm" novalidate>
+          <div class="row2">
+            <div class="field"><label for="fName">Coin name</label><input id="fName" maxlength="32" value="Blockspace Beetle" autocomplete="off" aria-describedby="eName"><div class="err" id="eName"></div></div>
+            <div class="field"><label for="fTicker">Ticker</label><input id="fTicker" maxlength="10" value="BEETL" autocomplete="off" aria-describedby="hTicker eTicker" style="font-family:var(--mono);text-transform:uppercase"><span class="hint" id="hTicker">2–10 letters or digits</span><div class="err" id="eTicker"></div></div>
+          </div>
+          <div class="field">
+            <label for="fRune">Rune name</label>
+            <input id="fRune" value="BLOCKSPACE•BEETLE" autocomplete="off" spellcheck="false" aria-describedby="hRuneN runeRules" style="font-family:var(--mono);letter-spacing:.02em;font-size:18px">
+            <span class="hint" id="hRuneN">Type spaces or dots between words; they become • spacers. Letters A–Z only.</span>
+            <ul class="rules" id="runeRules" aria-live="polite"></ul>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="fSupply">Total supply</label><input id="fSupply" inputmode="numeric" value="1,000,000,000" aria-describedby="hSupply eSupply" style="font-family:var(--mono)"><span class="hint" id="hSupply">80% is sold on the curve, 20% seeds the post-graduation pool.</span><div class="err" id="eSupply"></div></div>
+            <div class="field"><label for="fDiv">Divisibility</label><select id="fDiv" aria-describedby="hDiv eDiv"></select><span class="hint" id="hDiv">Same decimals on SPL and Rune, so 1 SPL = 1 Rune unit.</span><div class="err" id="eDiv"></div></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="fSym">Symbol</label><input id="fSym" value="¤" maxlength="4" aria-describedby="hSym eSym" style="font-size:20px;width:90px"><span class="hint" id="hSym">One character, shown after amounts.</span><div class="err" id="eSym"></div></div>
+            <div class="field"><label for="fDesc">Description <span class="hint">(optional)</span></label><input id="fDesc" maxlength="120" value="Rolls the heaviest blocks uphill."></div>
+          </div>
+          <div class="ctas" style="margin-top:6px"><button class="btn pri" type="submit">Review launch <span class="arr" aria-hidden="true">→</span></button><button class="btn ghost" type="reset">Reset</button></div>
+          <div id="launchResult" aria-live="polite"></div>
+        </form>
+      </div>
+      <aside class="sticky" aria-label="Live preview">
+        <div class="coinwrap" id="launchCoin" style="min-height:250px"></div>
+        <div class="plate">
+          <span class="lab" style="position:relative">Rune as it will be etched</span>
+          <div class="runeprev" id="runePrev" style="margin:8px 0 2px"></div>
+          <pre class="stone" id="stonePrev" aria-label="Runestone preview"></pre>
+        </div>
+        <div style="margin-top:18px"><span class="lab" style="display:block;margin-bottom:10px">Board card preview</span><div id="cardPrev"></div></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- DOCS -->
+<div data-view="docs" hidden>
+  <div class="dhero"><div class="wrap" style="position:relative"><span id="docSig"></span><h1 style="font-size:clamp(36px,5vw,68px);position:relative;max-width:12em">Proof, route <span class="hot">and limits</span></h1><p class="lede" style="margin-top:16px;position:relative">The technical dossier: how a coin travels from a Solana curve to a Bitcoin Rune and back, who holds what, and what can go wrong.</p></div></div>
+  <div class="wrap dgrid">
+    <nav class="toc" aria-label="Docs contents" id="toc">
+      <div class="stamp">Dossier rev. 1.0 · prototype<br>Height <span class="hgt">979,412</span></div>
+      <ol>
+        <li><a href="#docs-summary">Summary</a></li>
+        <li><a href="#docs-route">The route</a></li>
+        <li><a href="#docs-curve">Bonding curve math</a></li>
+        <li><a href="#docs-etch">Etching</a></li>
+        <li><a href="#docs-redeem">Redemption</a></li>
+        <li><a href="#docs-fees">Fees</a></li>
+        <li><a href="#docs-proof">Reserve proof</a></li>
+        <li><a href="#docs-security">Security model</a></li>
+        <li><a href="#docs-limits">Limits</a></li>
+        <li><a href="#docs-risks">Risks</a></li>
+      </ol>
+    </nav>
+    <article class="doc">
+      <section id="docs-summary">
+        <h2><span class="no">§1</span>Summary</h2>
+        <div class="callout"><strong>Custody, stated plainly.</strong> After graduation the Rune supply is held by Graduate in a 2-of-3 Taproot reserve. An SPL token is a claim on that reserve. If the keyholders fail or collude, holders can lose the Rune backing. Everything below explains how that risk is limited and how you can check it.</div>
+        <p>Graduate is a launchpad. Coins are SPL tokens that trade against a bonding curve on Solana. When a curve collects 80 SOL, trading on it stops and the coin graduates: a Rune with the coin's chosen name is etched on Bitcoin, and its full supply is premined to a public reserve address.</p>
+        <p>From then on each SPL token is backed one-to-one by a Rune unit in the reserve. Holders can burn SPL to receive the Rune at their own Taproot address, or send the Rune back to the reserve to mint SPL again.</p>
+      </section>
+      <section id="docs-route">
+        <h2><span class="no">§2</span>The route</h2>
+        <figure class="docfig">
+          <svg viewBox="0 0 720 200" role="img" aria-labelledby="routeT" id="routeSvg"><title id="routeT">Route: Solana curve, graduation event, Bitcoin commit and reveal, reserve, then two-way redemption back to Solana</title>
+            <g font-family="JetBrains Mono, monospace" font-size="13">
+              <rect x="10" y="40" width="150" height="70" rx="12" fill="#0c1820" stroke="#8fd0ff"/><text x="85" y="70" fill="#f6f1ea" text-anchor="middle">Curve PDA</text><text x="85" y="90" fill="#b6ab9d" text-anchor="middle">Solana</text>
+              <rect x="200" y="40" width="150" height="70" rx="12" fill="#121016" stroke="#c9b9ff"/><text x="275" y="70" fill="#f6f1ea" text-anchor="middle">Graduated</text><text x="275" y="90" fill="#b6ab9d" text-anchor="middle">event · 80 SOL</text>
+              <rect x="390" y="40" width="150" height="70" rx="12" fill="#1a1008" stroke="#f7931a"/><text x="465" y="70" fill="#f6f1ea" text-anchor="middle">Commit→Reveal</text><text x="465" y="90" fill="#b6ab9d" text-anchor="middle">Bitcoin</text>
+              <rect x="580" y="40" width="130" height="70" rx="12" fill="#2a1607" stroke="url(#lg)" stroke-width="2"/><text x="645" y="70" fill="#ffb45c" text-anchor="middle">Reserve</text><text x="645" y="90" fill="#b6ab9d" text-anchor="middle">bc1p… 2-of-3</text>
+              <path id="routePath" d="M85 75 H645 V150 H85 Z" fill="none" stroke="none"/>
+              <g stroke="#857b6f" fill="none" stroke-width="1.5"><path d="M160 75 H194"/><path d="M350 75 H384"/><path d="M540 75 H574"/><path d="M188 70 L194 75 L188 80 M378 70 L384 75 L378 80 M568 70 L574 75 L568 80"/></g>
+              <path d="M645 110 V150 H85 V116" fill="none" stroke="#5ad69a" stroke-dasharray="4 4"/><path d="M80 122 L85 116 L90 122" fill="none" stroke="#5ad69a"/>
+              <text x="365" y="176" fill="#b6ab9d" text-anchor="middle">lock Rune → mint SPL  ·  burn SPL → release Rune</text>
+              <circle id="routeTok" r="7" fill="url(#lg)" cx="85" cy="75"/>
+            </g></svg>
+          <figcaption>The only bridge is the reserve; there is no Solana DEX migration.</figcaption>
+        </figure>
+        <ol>
+          <li><b>Launch.</b> The creator fixes name, ticker, Rune name, divisibility and symbol. The program creates the SPL mint and a curve PDA holding the sellable supply. The Rune name is checked against the Bitcoin index and pending commitments.</li>
+          <li><b>Trade.</b> Buys and sells execute against the curve PDA. Prices follow constant-product math on virtual reserves (§3).</li>
+          <li><b>Fill.</b> The buy that brings real SOL to 80 is clipped to fit exactly and the curve is frozen. The program emits <code>Graduated{mint, rune, slot}</code>.</li>
+          <li><b>Etch.</b> The worker broadcasts the commit transaction, waits six confirmations, then broadcasts the reveal with the Runestone (§4).</li>
+          <li><b>Back.</b> After the reveal confirms, the reserve holds the full Rune supply. Redeem and lock open for that coin. The 200M unsold supply and 12 SOL seed an SPL pool so the SPL side stays liquid.</li>
+        </ol>
+      </section>
+      <section id="docs-curve">
+        <h2><span class="no">§3</span>Bonding curve math</h2>
+        <p>The curve is a constant-product market against virtual reserves. Virtual SOL starts at 28 and virtual tokens at 1,080,000,000, so the price starts low but finite.</p>
+<pre><code>k        = vSOL₀ · vTOK₀ = 28 · 1.08e9
+price    = vSOL / vTOK                     (SOL per token)
+buy(Δs)  : Δs' = Δs · (1 − 0.01)
+           tokens_out = vTOK − k / (vSOL + Δs')
+sell(Δt) : sol_out = (vSOL − k / (vTOK + Δt)) · (1 − 0.01)
+mcap     = price · 1,000,000,000
+graduate when real SOL = vSOL − 28 ≥ 80</code></pre>
+        <p>At graduation <code>vSOL = 108</code> and <code>vTOK = 280,000,000</code>, so exactly 800M tokens have been sold. The market cap moves from about 25.9 SOL at launch to about 385.7 SOL at graduation, a 14.9× rise along the curve.</p>
+        <figure class="docfig"><svg id="docCurve" viewBox="0 0 720 230" role="img" aria-label="Market cap in SOL against SOL raised, rising from 25.9 to 385.7 between 0 and 80 SOL"></svg><figcaption>Market cap (SOL) against real SOL in the curve.</figcaption></figure>
+      </section>
+      <section id="docs-etch">
+        <h2><span class="no">§4</span>Etching</h2>
+        <p>A Rune is etched by a Bitcoin transaction whose <code>OP_RETURN</code> output starts with <code>OP_13</code> followed by a varint-encoded Runestone. Graduate's etching carries:</p>
+        <div class="scroll"><table><thead><tr><th>Field</th><th>Value</th><th>Note</th></tr></thead><tbody>
+          <tr><td>rune</td><td class="n">MEMPOOLMOTHCOIN</td><td>Base-26 integer; letters only</td></tr>
+          <tr><td>spacers</td><td class="n">0b10001000000 · 1088</td><td>Bit <i>i</i> = a • after letter <i>i</i></td></tr>
+          <tr><td>divisibility</td><td class="n">6</td><td>Matches SPL decimals</td></tr>
+          <tr><td>symbol</td><td class="n">¤</td><td>One character</td></tr>
+          <tr><td>premine</td><td class="n">1e9 · 10^div</td><td>Entire supply to reserve output</td></tr>
+          <tr><td>terms</td><td class="n">none</td><td>No open mint; supply is fixed</td></tr>
+          <tr><td>turbo</td><td class="n">false</td><td>Opt out of future protocol changes</td></tr>
+        </tbody></table></div>
+        <h3>Commit and reveal</h3>
+        <p>To etch a name the reveal must spend an output whose tapscript contains the name's commitment, and that commit output must have at least <b>six confirmations</b>. Graduate broadcasts the commit when a curve passes 90% so the reveal can follow soon after the fill.</p>
+        <h3>Name rules</h3>
+        <ul>
+          <li>Letters A–Z only, 1 to 28. Spacers (•) only between letters, at most one per gap.</li>
+          <li>Names of 13 or more letters have been open since block 840,000. One shorter length unlocks every 17,500 blocks; at height <span class="hgt">979,412</span> the minimum is <b id="minLenDoc">6</b> letters.</li>
+          <li>Graduate recommends 13+ letters, because short names are contested and a commitment does not reserve a name. If another party etches the name first, the coin graduates with the suffix <code>•G</code>, shown on its page before graduation.</li>
+        </ul>
+      </section>
+      <section id="docs-redeem">
+        <h2><span class="no">§5</span>Two-way redemption</h2>
+        <h3>Burn SPL → receive Rune</h3>
+        <ol>
+          <li>You call <code>open_redeem(amount, taproot_addr)</code>. The Anchor program burns the SPL and writes a <code>RedeemOrder</code> PDA with the amount, the address and a deadline 72 hours out.</li>
+          <li>The worker picks up the order under a Postgres advisory lock keyed on the order PDA, so two workers can never pay the same order.</li>
+          <li>The reserve signs a transfer with a Runestone edict sending the amount to your address, plus 546 sats of postage.</li>
+          <li>After one confirmation the worker calls <code>settle(order, btc_txid)</code>. The order closes and the txid is stored on chain.</li>
+          <li>If an order is not settled by its deadline, anyone can call <code>refund(order)</code> to mint the SPL back to you.</li>
+        </ol>
+        <h3>Lock Rune → mint SPL</h3>
+        <ol>
+          <li>Each Solana wallet gets a deterministic deposit address derived from the reserve key path and your public key.</li>
+          <li>Send the Rune there. After three confirmations the worker sweeps it into the reserve and calls <code>mint_locked(recipient, amount, btc_txid)</code>. Each txid can only be used once.</li>
+        </ol>
+      </section>
+      <section id="docs-fees">
+        <h2><span class="no">§6</span>Fees</h2>
+        <div class="scroll"><table><thead><tr><th>When</th><th>Fee</th><th>Goes to</th></tr></thead><tbody>
+          <tr><td>Launch</td><td class="n">0.02 SOL</td><td>Covers mint, metadata and curve rent</td></tr>
+          <tr><td>Curve trade</td><td class="n">1.00%</td><td>Protocol; 0.25% of it to the creator</td></tr>
+          <tr><td>Graduation</td><td class="n">4 SOL</td><td>Etching (commit + reveal) and reserve postage float</td></tr>
+          <tr><td>Redeem to Bitcoin</td><td class="n">0.30% + network</td><td>Network fee and 546 sats postage passed through, quoted in SOL via the Pyth SOL/BTC price</td></tr>
+          <tr><td>Lock to Solana</td><td class="n">0.10%</td><td>Plus the Bitcoin fee you pay to send the deposit</td></tr>
+        </tbody></table></div>
+        <p>Of the 80 SOL raised by a curve: 4 SOL graduation fee, 12 SOL to the SPL pool, and 64 SOL to the protocol treasury, which funds the reserve's operations. This split is published per coin.</p>
+      </section>
+      <section id="docs-proof">
+        <h2><span class="no">§7</span>Reserve proof</h2>
+        <p>One reserve address holds every graduated Rune:</p>
+        <div class="addr" style="margin-bottom:16px"><code class="resAddr"></code><button class="btn sm" data-copy="reserve">Copy</button></div>
+        <p>The invariant, for each coin, at every block:</p>
+<pre><code>rune_balance(reserve, RUNE) == spl_supply(MINT) − pending_redeems(MINT)
+total_rune_supply           == spl_supply + rune_outside_reserve</code></pre>
+        <h3>Check it yourself</h3>
+        <ol>
+          <li>Query any public Runes indexer for the reserve address balance of the Rune.</li>
+          <li>Query the SPL mint's supply from any Solana RPC, and subtract open <code>RedeemOrder</code> amounts (they are public PDAs).</li>
+          <li>Verify the BIP-322 signed message that we publish each day with the reserve key, proving control of the address.</li>
+        </ol>
+        <p>Our attestation feed runs this check every block and halts redeems and locks for a coin automatically if the two numbers disagree.</p>
+      </section>
+      <section id="docs-security">
+        <h2><span class="no">§8</span>Security model</h2>
+        <ul>
+          <li><b>Reserve keys.</b> 2-of-3 Taproot script: one hot key in the worker's HSM, one in a separate cloud HSM under a different operator, one offline. The hot path can only sign with the second key's policy engine agreeing.</li>
+          <li><b>Policy engine.</b> Co-signs only transfers that match an open <code>RedeemOrder</code> on Solana, read from its own RPC nodes, within the limits in §9.</li>
+          <li><b>Solana program.</b> Anchor program; upgrade authority is a 3-of-5 multisig with a 48-hour timelock. Mint authority for graduated SPL belongs to a PDA only <code>mint_locked</code> and <code>refund</code> can use.</li>
+          <li><b>Worker.</b> Stateless; orders are claimed under Postgres advisory locks and every Bitcoin txid is written before broadcast so retries reuse it.</li>
+        </ul>
+      </section>
+      <section id="docs-limits">
+        <h2><span class="no">§9</span>Limits</h2>
+        <div class="scroll"><table><thead><tr><th>Limit</th><th>Value</th></tr></thead><tbody>
+          <tr><td>Minimum redeem</td><td class="n">10,000 tokens</td></tr>
+          <tr><td>Maximum single redeem</td><td class="n">2% of supply</td></tr>
+          <tr><td>Daily redeem cap per coin</td><td class="n">10% of supply</td></tr>
+          <tr><td>Lock confirmations</td><td class="n">3 blocks</td></tr>
+          <tr><td>Redeem settlement target</td><td class="n">≤ 2 blocks</td></tr>
+          <tr><td>Refund deadline</td><td class="n">72 hours</td></tr>
+        </tbody></table></div>
+      </section>
+      <section id="docs-risks" style="border-bottom:0">
+        <h2><span class="no">§10</span>Risks, honestly</h2>
+        <ul>
+          <li><b>Custody.</b> The reserve is custodial. Collusion of two of three keyholders, or a policy-engine bug, could move Runes that back SPL.</li>
+          <li><b>Name sniping.</b> A commitment is public once broadcast; someone can etch the name first. You get the fallback name, not a refund.</li>
+          <li><b>Fee spikes.</b> Etching and redeeming cost Bitcoin fees. In fee spikes graduation can wait hours, and redeem quotes can expire.</li>
+          <li><b>Indexer disagreement.</b> Runes are a meta-protocol. If indexers disagree, we halt that coin until they converge.</li>
+          <li><b>Memecoins.</b> Most coins never graduate, and most graduated coins lose value. Only trade what you can lose.</li>
+          <li><b>This page.</b> This is a prototype. All figures, addresses and txids shown are sample data.</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="#home" style="margin-bottom:12px"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg>GRAD<span class="dot">•</span>UATE</a><p style="max-width:30em">From curve to chain. A prototype interface: all coins, prices, addresses and transaction ids are sample data, and no wallet or chain calls are made.</p></div>
+      <div><h3>Product</h3><ul><li><a href="#board">Board</a></li><li><a href="#launch">Launch</a></li><li><a href="#coin-moth">Example coin</a></li></ul></div>
+      <div><h3>Docs</h3><ul><li><a href="#docs-route">Route</a></li><li><a href="#docs-fees">Fees</a></li><li><a href="#docs-proof">Reserve proof</a></li><li><a href="#docs-risks">Risks</a></li></ul></div>
+      <div><h3>Contact</h3><ul><li>security@graduate.example</li><li>Bug bounty up to 50 BTC-equivalent (sample)</li></ul></div>
+    </div>
+    <div class="bigmark" aria-hidden="true">GRAD<em>•</em>UATE</div>
+  </div>
+</footer>
+
+<dialog id="walletDlg" aria-labelledby="wdH">
+  <div class="dlg">
+    <h2 id="wdH">Connect a Solana wallet</h2>
+    <p style="color:var(--mute);font-size:15px;margin:0">Prototype: this simulates a connection. Nothing is requested from a real wallet.</p>
+    <div class="wlist" id="wlist"></div>
+    <p class="err" id="wStatus" aria-live="polite" style="color:var(--mute)"></p>
+    <div style="display:flex;justify-content:flex-end"><button class="btn ghost sm" id="wClose">Cancel</button></div>
+  </div>
+</dialog>
+<dialog id="acctDlg" aria-labelledby="adH">
+  <div class="dlg">
+    <h2 id="adH">Wallet</h2>
+    <div class="addr" style="margin:12px 0"><code id="acctAddr"></code></div>
+    <div class="quote"><div class="kv"><span>Balance</span><b id="acctBal"></b></div><div class="kv"><span>Network</span><b>Solana mainnet (simulated)</b></div></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost sm" id="acctClose">Close</button><button class="btn sm" id="disconnect">Disconnect</button></div>
+  </div>
+</dialog>
+<div class="toasts" aria-live="polite" id="toasts"></div>
+<script src="vendor/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
