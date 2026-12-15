@@ -48,7 +48,7 @@ pub const RECEIPT_SIZE: usize = 128;
 #[derive(BorshSerialize, BorshDeserialize, Debug, Clone, PartialEq)]
 pub enum GraduateInstruction {
     /// 0 creator (s,w) 1 mint (s,w) 2 curve (w) 3 vault (w) 4 mint_auth 5 token program 6 system program
-    Launch { supply_whole: u64, decimals: u8, rune: String, worker: Pubkey, grad_sol: u64 },
+    Launch { supply_whole: u64, decimals: u8, rune: String, worker: Pubkey, grad_sol: u64, name: String, ticker: String },
     /// 0 buyer (s,w) 1 curve (w) 2 vault (w) 3 buyer token (w) 4 token program 5 system program
     Buy { lamports_in: u64, min_tokens_out: u64 },
     /// 0 seller (s,w) 1 curve (w) 2 vault (w) 3 seller token (w) 4 token program
@@ -81,6 +81,9 @@ pub struct Curve {
     pub etched: bool,
     pub etch_txid: [u8; 32],
     pub rune: String,
+    pub name: String,
+    pub ticker: String,
+    pub created_at: i64,
 }
 
 pub const ORDER_OPEN: u8 = 0;
@@ -124,6 +127,7 @@ pub enum GraduateError {
     AlreadyProcessed,
     MathOverflow,
     CurveEmpty,
+    BadName,
 }
 
 impl From<GraduateError> for ProgramError {
@@ -185,6 +189,16 @@ pub fn quote_sell(c: &Curve, tokens: u64) -> u64 {
 }
 
 /// Letters A-Z with single • spacers between letters; 13 to 28 letters (Graduate policy).
+/// Display name: 1-32 bytes of printable text.
+pub fn valid_name(name: &str) -> bool {
+    !name.trim().is_empty() && name.len() <= 32 && !name.chars().any(|c| c.is_control())
+}
+
+/// Ticker: 2-10 characters A-Z / 0-9.
+pub fn valid_ticker(t: &str) -> bool {
+    (2..=10).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+}
+
 pub fn valid_rune(rune: &str) -> bool {
     let mut letters = 0usize;
     let mut prev_spacer = true;
@@ -253,7 +267,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
     let ix = GraduateInstruction::try_from_slice(data).map_err(|_| ProgramError::InvalidInstructionData)?;
     let it = &mut accounts.iter();
     match ix {
-        GraduateInstruction::Launch { supply_whole, decimals, rune, worker, grad_sol } => {
+        GraduateInstruction::Launch { supply_whole, decimals, rune, worker, grad_sol, name, ticker } => {
             let creator = next_account_info(it)?;
             let mint = next_account_info(it)?;
             let curve = next_account_info(it)?;
@@ -265,6 +279,9 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
             expect_key(system, &system_program::id())?;
             if !valid_rune(&rune) {
                 return Err(GraduateError::InvalidRuneName.into());
+            }
+            if !valid_name(&name) || !valid_ticker(&ticker) {
+                return Err(GraduateError::BadName.into());
             }
             if !(MIN_GRAD_SOL..=MAX_GRAD_SOL).contains(&grad_sol) || decimals > 9 {
                 return Err(GraduateError::AmountOutOfRange.into());
@@ -325,9 +342,12 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
                 etched: false,
                 etch_txid: [0; 32],
                 rune: rune.clone(),
+                name,
+                ticker: ticker.clone(),
+                created_at: Clock::get()?.unix_timestamp,
             };
             store(curve, &state)?;
-            msg!("LAUNCH mint={} rune={} supply={}", mint.key, rune, supply);
+            msg!("LAUNCH mint={} rune={} ticker={} supply={}", mint.key, rune, ticker, supply);
             Ok(())
         }
 
@@ -416,7 +436,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
             c.real_sol -= gross;
             c.fees += fee;
             c.tokens_sold -= tokens_in;
-            msg!("SELL seller={} tokens={} lamports={}", seller.key, tokens_in, out);
+            msg!("SELL seller={} tokens={} lamports={} real_sol={}", seller.key, tokens_in, out, c.real_sol);
             store(curve, &c)
         }
 
@@ -628,9 +648,32 @@ pub mod ix {
     }
     #[allow(clippy::too_many_arguments)]
     pub fn launch(program_id: &Pubkey, creator: &Pubkey, mint: &Pubkey, supply_whole: u64, decimals: u8, rune: &str, worker: &Pubkey, grad_sol: u64) -> Instruction {
+        launch_named(program_id, creator, mint, supply_whole, decimals, rune, worker, grad_sol, "Graduate Test Coin", "GTEST")
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn launch_named(
+        program_id: &Pubkey,
+        creator: &Pubkey,
+        mint: &Pubkey,
+        supply_whole: u64,
+        decimals: u8,
+        rune: &str,
+        worker: &Pubkey,
+        grad_sol: u64,
+        name: &str,
+        ticker: &str,
+    ) -> Instruction {
         build(
             program_id,
-            GraduateInstruction::Launch { supply_whole, decimals, rune: rune.to_string(), worker: *worker, grad_sol },
+            GraduateInstruction::Launch {
+                supply_whole,
+                decimals,
+                rune: rune.to_string(),
+                worker: *worker,
+                grad_sol,
+                name: name.to_string(),
+                ticker: ticker.to_string(),
+            },
             vec![
                 AccountMeta::new(*creator, true),
                 AccountMeta::new(*mint, true),
@@ -748,6 +791,8 @@ mod tests {
         assert!(!valid_rune("GRADUATE••TESTCOIN"));
         assert!(!valid_rune("GRADUATE•TEST•COIN•"));
         assert!(!valid_rune("graduatetestcoin"));
+        assert!(valid_ticker("MOTH") && valid_ticker("GR8") && !valid_ticker("m") && !valid_ticker("TOOLONGTICKER") && !valid_ticker("AB-C"));
+        assert!(valid_name("Mempool Moth") && !valid_name("  ") && !valid_name(&"x".repeat(33)));
     }
 
     #[test]
@@ -769,6 +814,9 @@ mod tests {
             etched: false,
             etch_txid: [0; 32],
             rune: String::new(),
+            name: String::new(),
+            ticker: String::new(),
+            created_at: 0,
         };
         let out = quote_buy(&c, grad);
         let diff = (out as i128 - sellable(supply) as i128).abs();

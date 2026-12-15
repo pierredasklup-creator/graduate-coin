@@ -83,7 +83,7 @@
 
   <section class="band" aria-labelledby="liveH">
     <div class="wrap">
-      <div class="band-h" data-rv><div><h2 id="liveH">On the board <span class="hot">now</span></h2><p>The closest curve to graduation, and the coins chasing it. Sample data, trading live.</p></div><a class="btn" href="#board">Full board <span class="arr" aria-hidden="true">→</span></a></div>
+      <div class="band-h" data-rv><div><h2 id="liveH">On the board <span class="hot">now</span></h2><p data-live="The closest curve to graduation, and the coins chasing it. Live from Solana {sol}.">The closest curve to graduation, and the coins chasing it. Sample data, trading live.</p></div><a class="btn" href="#board">Full board <span class="arr" aria-hidden="true">→</span></a></div>
       <div id="spot" data-rv="s"></div>
       <div class="grid" id="homeGrid"></div>
     </div>
@@ -126,7 +126,7 @@
         <h2 id="vaultH">The reserve is one <span class="hot">public address</span></h2>
         <p class="lede" style="margin-top:16px">Every graduated Rune's full supply sits at one Taproot address. For each coin, the Rune balance there must equal the SPL supply on Solana. We publish both numbers every block, and you can check them yourself.</p>
         <div class="addr" style="margin:20px 0 16px"><code class="resAddr"></code><button class="btn sm" data-copy="reserve">Copy</button></div>
-        <div class="scroll"><table class="ptable"><caption class="vh">Reserve balances against SPL supply (sample data)</caption><thead><tr><th scope="col">Rune</th><th scope="col">Reserve</th><th scope="col">SPL supply</th><th scope="col">Match</th></tr></thead><tbody id="proofRows"></tbody></table></div>
+        <div class="scroll"><table class="ptable"><caption class="vh" data-live="Reserve balances against SPL supply, reported by the worker">Reserve balances against SPL supply (sample data)</caption><thead><tr><th scope="col">Rune</th><th scope="col">Reserve</th><th scope="col">SPL supply</th><th scope="col">Match</th></tr></thead><tbody id="proofRows"></tbody></table></div>
         <p style="margin-top:16px"><a href="#docs-proof">How to verify the reserve →</a></p>
       </div>
     </div>
@@ -145,7 +145,7 @@
 <!-- BOARD -->
 <div data-view="board" hidden>
   <section class="wrap" style="padding-block:40px 80px" aria-labelledby="boardH">
-    <div class="band-h"><div><h1 id="boardH" style="font-size:clamp(36px,5vw,64px)">The <span class="hot">board</span></h1><p>Every launch, its curve, and the Runes that already graduated. Sample data, trading live.</p></div><a class="btn pri" href="#launch">Launch a coin</a></div>
+    <div class="band-h"><div><h1 id="boardH" style="font-size:clamp(36px,5vw,64px)">The <span class="hot">board</span></h1><p data-live="Every launch on this network, its curve, and the Runes that already graduated. Read live from Solana {sol}.">Every launch, its curve, and the Runes that already graduated. Sample data, trading live.</p></div><a class="btn pri" href="#launch">Launch a coin</a></div>
     <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px">
       <div class="tabs" role="group" aria-label="Filter launches" id="filters" style="margin:0">
         <button aria-pressed="true" data-f="all">All</button>
@@ -362,7 +362,7 @@ total_rune_supply           == spl_supply + rune_outside_reserve</code></pre>
           <li><b>Fee spikes.</b> Etching and redeeming cost Bitcoin fees. In fee spikes graduation can wait hours, and redeem quotes can expire.</li>
           <li><b>Indexer disagreement.</b> Runes are a meta-protocol. If indexers disagree, we halt that coin until they converge.</li>
           <li><b>Memecoins.</b> Most coins never graduate, and most graduated coins lose value. Only trade what you can lose.</li>
-          <li><b>This page.</b> This is a prototype. All figures, addresses and txids shown are sample data.</li>
+          <li data-live="&lt;b&gt;This page.&lt;/b&gt; A test deployment on Solana {sol} and Bitcoin {btc}. Coins here are test assets with no value."><b>This page.</b> This is a prototype. All figures, addresses and txids shown are sample data.</li>
         </ul>
       </section>
     </article>
@@ -373,7 +373,7 @@ total_rune_supply           == spl_supply + rune_outside_reserve</code></pre>
 <footer>
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="#home" style="margin-bottom:12px"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg>GRAD<span class="dot">•</span>UATE</a><p style="max-width:30em">From curve to chain. A prototype interface: all coins, prices, addresses and transaction ids are sample data, and no wallet or chain calls are made.</p></div>
+      <div><a class="brand" href="#home" style="margin-bottom:12px"><svg width="34" height="34" aria-hidden="true"><use href="#mark"/></svg>GRAD<span class="dot">•</span>UATE</a><p style="max-width:30em" data-live="From curve to chain. A test deployment on Solana {sol} and Bitcoin {btc}: coins here are test assets with no value.">From curve to chain. A prototype interface: all coins, prices, addresses and transaction ids are sample data, and no wallet or chain calls are made.</p></div>
       <div><h3>Product</h3><ul><li><a href="#board">Board</a></li><li><a href="#launch">Launch</a></li><li><a href="#coin-moth">Example coin</a></li></ul></div>
       <div><h3>Docs</h3><ul><li><a href="#docs-route">Route</a></li><li><a href="#docs-fees">Fees</a></li><li><a href="#docs-proof">Reserve proof</a></li><li><a href="#docs-risks">Risks</a></li></ul></div>
       <div><h3>Contact</h3><ul><li>security@graduate.example</li><li>Bug bounty up to 50 BTC-equivalent (sample)</li></ul></div>
@@ -385,7 +385,7 @@ total_rune_supply           == spl_supply + rune_outside_reserve</code></pre>
 <dialog id="walletDlg" aria-labelledby="wdH">
   <div class="dlg">
     <h2 id="wdH">Connect a Solana wallet</h2>
-    <p style="color:var(--mute);font-size:15px;margin:0">Prototype: this simulates a connection. Nothing is requested from a real wallet.</p>
+    <p id="wIntro" style="color:var(--mute);font-size:15px;margin:0">Prototype: this simulates a connection. Nothing is requested from a real wallet.</p>
     <div class="wlist" id="wlist"></div>
     <p class="err" id="wStatus" aria-live="polite" style="color:var(--mute)"></p>
     <div style="display:flex;justify-content:flex-end"><button class="btn ghost sm" id="wClose">Cancel</button></div>
@@ -395,10 +395,11 @@ total_rune_supply           == spl_supply + rune_outside_reserve</code></pre>
   <div class="dlg">
     <h2 id="adH">Wallet</h2>
     <div class="addr" style="margin:12px 0"><code id="acctAddr"></code></div>
-    <div class="quote"><div class="kv"><span>Balance</span><b id="acctBal"></b></div><div class="kv"><span>Network</span><b>Solana mainnet (simulated)</b></div></div>
+    <div class="quote"><div class="kv"><span>Balance</span><b id="acctBal"></b></div><div class="kv"><span>Network</span><b id="acctNet">Solana mainnet (simulated)</b></div></div>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost sm" id="acctClose">Close</button><button class="btn sm" id="disconnect">Disconnect</button></div>
   </div>
 </dialog>
 <div class="toasts" aria-live="polite" id="toasts"></div>
+<script src="config.js"></script>
 <script src="vendor/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>

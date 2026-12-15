@@ -94,7 +94,12 @@ async fn small_test_network_threshold() {
     let mut s = Sol::start(&[&creator, &worker, &a], 100).await.unwrap();
     let two = 2 * LAMPORTS_PER_SOL;
     assert_eq!(code(s.launch_with(&creator, &Keypair::new(), 1_000_000_000, 6, RUNE, &worker.pubkey(), 1).await), Some(9), "threshold too small");
-    s.launch_with(&creator, &mint_kp, 1_000_000_000, 6, RUNE, &worker.pubkey(), two).await.unwrap();
+    assert_eq!(code(s.launch_named(&creator, &Keypair::new(), 1_000_000_000, 6, RUNE, &worker.pubkey(), two, "Moth", "moth").await), Some(16), "lowercase ticker");
+    assert_eq!(code(s.launch_named(&creator, &Keypair::new(), 1_000_000_000, 6, RUNE, &worker.pubkey(), two, "", "MOTH").await), Some(16), "empty name");
+    s.launch_named(&creator, &mint_kp, 1_000_000_000, 6, RUNE, &worker.pubkey(), two, "Mempool Moth", "MOTH").await.unwrap();
+    let c = s.curve(&mint).await.unwrap();
+    assert_eq!((c.name.as_str(), c.ticker.as_str()), ("Mempool Moth", "MOTH"));
+    assert!(c.created_at > 0);
     s.buy(&a, &mint, LAMPORTS_PER_SOL).await.unwrap();
     assert!(!s.curve(&mint).await.unwrap().graduated);
     s.buy(&a, &mint, 5 * LAMPORTS_PER_SOL).await.unwrap(); // clipped at 2 SOL

@@ -2,14 +2,22 @@
 
 Launch on Solana. Graduate to Bitcoin.
 
-A front-end prototype of a Solana memecoin launchpad where coins trade on a bonding curve and, when the curve fills, graduate to Bitcoin by etching a real Rune, with two-way redemption (burn SPL to receive the Rune, lock the Rune to mint SPL). All coins, prices, addresses and transaction ids are sample data; no wallet or chain calls are made.
+A Solana memecoin launchpad where coins trade on a bonding curve and, when the curve fills, graduate to Bitcoin by etching a real Rune, with two-way redemption (burn SPL to receive the Rune, lock the Rune to mint SPL).
+
+The site has two modes, chosen by `config.js`:
+
+- **Demo** (default, `programId: null`): a simulation. All coins, prices, addresses and transaction ids are sample data; no wallet or chain calls are made.
+- **Live**: set `programId` and `api` in `config.js`. The board reads real curves from Solana, visitors sign with their own wallet (Phantom, Solflare, Backpack), and redeem, lock and proof of reserve go through the worker's API. CI tests this mode end to end in a real browser (see `site-e2e/`).
 
 ## What's in here
 
 | Path | What it is |
 | --- | --- |
 | `index.html` | The whole site: home (3D scroll film), board, coin pages, launch form, docs. Built from `src/`. |
-| `src/` | Source parts: `1-head.html` (styles), `2-body.html` (markup), `3-app.js` (app logic), `4-story.js` (3D film). |
+| `config.js` | Demo or live mode: Solana RPC, program id, worker API URL. Not inlined, so switching modes needs no rebuild. |
+| `src/` | Source parts: `1-head.html` (styles), `2-body.html` (markup), `3-app.js` (app logic), `3-live.js` (live mode: chain reads, wallet, transactions, worker API), `4-story.js` (3D film). |
+| `vendor/solana-web3.min.js` | @solana/web3.js 1.98.4 browser build, loaded only in live mode. |
+| `site-e2e/` | Browser test of live mode against a local validator, Bitcoin regtest, ord and the worker (runs in the Phase 2 workflow). |
 | `vendor/three.min.js` | Three.js r128, served locally so the 3D film never depends on a CDN. |
 | `media/graduation-film.mp4` | 20 s render of the 3D film. Plays in the "Watch a coin graduate" section and replaces the live 3D scene on devices without WebGL. |
 | `media/og.jpg`, `media/graduation-poster.jpg`, `media/icon.svg` | Share card, video poster, favicon. |

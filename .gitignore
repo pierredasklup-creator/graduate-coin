@@ -1,2 +1,3 @@
 target/
 e2e-report/
+site-e2e/node_modules

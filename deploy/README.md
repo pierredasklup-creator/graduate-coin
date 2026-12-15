@@ -61,6 +61,17 @@ This downloads the program that CI built (checking its SHA-256), deploys it to d
 
 Last step: open that URL, copy `reserve_funding_address`, and send it some **signet BTC** from a signet faucet. The reserve pays Bitcoin network fees for etchings and payouts (a few thousand sats each).
 
+## 5. Connect the website
+
+Send the API URL to Claude, or do it yourself: put the `program_id` from `https://<your host>/api/status` and the API URL into `config.js` in the repo root, commit, and redeploy the site:
+
+```js
+programId: '<program_id from /api/status>',
+api: 'https://<your host>',
+```
+
+The worker only answers browsers from `ALLOWED_ORIGIN` in `.env` (the Vercel site by default).
+
 ## Day to day
 
 | Task | Command |
