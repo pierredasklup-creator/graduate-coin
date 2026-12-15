@@ -1,0 +1,244 @@
+{
+  "checks": [
+    {
+      "check": "Full supply minted at launch",
+      "detail": "1,000,000,000",
+      "pass": true
+    },
+    {
+      "check": "Rune name under 13 letters is refused at launch",
+      "detail": "rejected with program error 1",
+      "pass": true
+    },
+    {
+      "check": "Curve graduates at exactly 80 SOL",
+      "detail": "80.000 SOL",
+      "pass": true
+    },
+    {
+      "check": "Exactly 80% of supply sold on the curve",
+      "detail": "800,000,000",
+      "pass": true
+    },
+    {
+      "check": "Buying after graduation is refused",
+      "detail": "rejected with program error 3",
+      "pass": true
+    },
+    {
+      "check": "Reveal transaction confirmed",
+      "detail": "1 confirmations",
+      "pass": true
+    },
+    {
+      "check": "ord indexes the Rune with the right supply and divisibility",
+      "detail": "GRADUATE•TEST•COIN · premine 1,000,000,000 · divisibility 6 · etched in block 110",
+      "pass": true
+    },
+    {
+      "check": "Reserve holds the full Rune supply",
+      "detail": "1,000,000,000",
+      "pass": true
+    },
+    {
+      "check": "Curve marked as etched",
+      "detail": "redeem and lock now open",
+      "pass": true
+    },
+    {
+      "check": "SPL burned and supply reduced",
+      "detail": "995,000,000",
+      "pass": true
+    },
+    {
+      "check": "Only the worker can settle an order",
+      "detail": "rejected with program error 8",
+      "pass": true
+    },
+    {
+      "check": "Order settled with payout txid recorded",
+      "detail": "102bf40f…899fbd2f",
+      "pass": true
+    },
+    {
+      "check": "User received the native Rune on Bitcoin",
+      "detail": "5,000,000",
+      "pass": true
+    },
+    {
+      "check": "Worker verifies the deposit (3 confirmations, correct amount)",
+      "detail": "output 2 · reserve +2,000,000 · ord output view: {\"GRADUATE•TEST•COIN\":{\"amount\":2000000000000,\"divisibility\":6,\"symbol\":\"¤\"}}",
+      "pass": true
+    },
+    {
+      "check": "SPL minted for the locked Rune",
+      "detail": "2,000,000",
+      "pass": true
+    },
+    {
+      "check": "The same Bitcoin deposit cannot be minted twice",
+      "detail": "rejected with program error 13",
+      "pass": true
+    },
+    {
+      "check": "Refund refused before the 72-hour deadline",
+      "detail": "rejected with program error 12",
+      "pass": true
+    },
+    {
+      "check": "Unpaid order refunded in full",
+      "detail": "1,000,000",
+      "pass": true
+    },
+    {
+      "check": "Proof of reserve: Rune balance at the reserve equals SPL supply",
+      "detail": "reserve 997,000,000 · SPL supply 997,000,000",
+      "pass": true
+    }
+  ],
+  "error": null,
+  "meta": [
+    {
+      "key": "Solana runtime",
+      "value": "solana-program-test (real SVM, SPL Token + ATA programs)"
+    },
+    {
+      "key": "Graduate program id",
+      "value": "11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs"
+    },
+    {
+      "key": "Bitcoin",
+      "value": "Bitcoin Core RPC client version v29.0.0 (regtest)"
+    },
+    {
+      "key": "Runes indexer and wallet",
+      "value": "ord 0.23.3"
+    },
+    {
+      "key": "Rune",
+      "value": "GRADUATE•TEST•COIN"
+    },
+    {
+      "key": "Supply",
+      "value": "1,000,000,000 at 6 decimals"
+    }
+  ],
+  "pass": true,
+  "steps": [
+    {
+      "action": "Launch coin, mint full supply to curve vault",
+      "chain": "solana",
+      "detail": "mint 5pDfwJUF9M9P77DCokW1JHr7rhMXgdehwV9p5hGxsAGB",
+      "id": "2vpJHvrd1pPAVzJRhQBr8RuwucwgpSxYpQRZa2nymVfinwVDme8nhmrVPuFgWLC2CxzwSUd5jW5fHRrsvDogeakm"
+    },
+    {
+      "action": "Buy: alice pays 10 SOL",
+      "chain": "solana",
+      "detail": "raised 9.900 SOL · mcap 47.5 SOL",
+      "id": "22TPJQAZops7rjSVKEXeoZnuxPPESkTrjdfeAfSyhiEmGbgJVXDAKRU3bWUmC7tvJVCkVbrcttB2Pnnzx6Tpuf3s"
+    },
+    {
+      "action": "Buy: bob pays 15 SOL",
+      "chain": "solana",
+      "detail": "raised 24.750 SOL · mcap 92.0 SOL",
+      "id": "5MuaWyGLcDM9SfJrsnwXACCaw17sq2HNDk5jMdCBz9hiNvvsCA95BBXcP3kdraKoXdnUrZeiP3yEMNyeJFwaN75i"
+    },
+    {
+      "action": "Sell: bob sells half back to the curve",
+      "chain": "solana",
+      "detail": "112,309,519 tokens · raised now 16.109 SOL",
+      "id": "2QohjNSSxb8zeYuy5nygj9PyUvAmrNqynxpKEiYRVXR8M5UC2W1zWpSSMGRT9aaizffHYDn6phMdr3mmt3v6RMET"
+    },
+    {
+      "action": "Buy: carol pays 25 SOL",
+      "chain": "solana",
+      "detail": "raised 40.859 SOL · mcap 156.8 SOL",
+      "id": "4DfGcjCmzhVHPqk32HQGgAQUB5kAXhZxVZaqFUSfD3W3oD4WT6mSkwbNa7zDAHAkuoHnfsow36BBiSzyHyKXPyor"
+    },
+    {
+      "action": "Buy: dave pays 20 SOL",
+      "chain": "solana",
+      "detail": "raised 60.659 SOL · mcap 259.9 SOL",
+      "id": "sdLSCbWmkcVikSHWLt5M83d1ikyJgz4V5uVNHaneSu8cfL6mFG6bZsjqDLaM7kBcvfZBmwrQ6ydsscGw5rco8PN"
+    },
+    {
+      "action": "Buy: alice pays 30 SOL",
+      "chain": "solana",
+      "detail": "raised 80.000 SOL · mcap 385.7 SOL · GRADUATED",
+      "id": "5Z14RBWGVsCagMc7haV8zE2N1JN6Xt2TyuJ57G9ZQZBuwhC8jC2UYsDtD1mj9yR7GoHCvvsSEV1zse3NnyzdX2ya"
+    },
+    {
+      "action": "Fund reserve wallet (10 BTC)",
+      "chain": "bitcoin",
+      "detail": "bcrt1pug6t2jsvfelucx669quf802j5sxszudq4jawvr972skv02xs0rmsjh5w59",
+      "id": "e29dfea37bcf78ac8b743cb623777ec3da50dfd70c26fd216882e1bdea237343"
+    },
+    {
+      "action": "Fund user's Taproot wallet (2 BTC)",
+      "chain": "bitcoin",
+      "detail": "bcrt1pe8ltypunktexg0sjdy55m5dcdr2rky5rsrqggezkpzrz3069xznqtrd9fr",
+      "id": "767f088c4c006d1eb49e8416b5b028fd550255f5df539463ad91bd4d3096bdff"
+    },
+    {
+      "action": "Etch: commit transaction (name commitment)",
+      "chain": "bitcoin",
+      "detail": "matured 6 blocks before reveal",
+      "id": "5eb8ccb4ad90831c5598f019bcbae47df9cb622a0ef16083fef35c80e978c4f3"
+    },
+    {
+      "action": "Etch: reveal transaction (Runestone in OP_RETURN)",
+      "chain": "bitcoin",
+      "detail": "rune GRADUATE•TEST•COIN",
+      "id": "75007cd2ff06a1a388926093016a4d7be8356ab8df79366b723f545109e0787a"
+    },
+    {
+      "action": "Worker records the etch txid on the curve",
+      "chain": "solana",
+      "detail": "75007cd2…09e0787a",
+      "id": "35PvbTwdXPwFNVvudxzLbWhsWDMENNM1ASkQMrAu6ZiGnZ5tyD1vg7dZsq3416YFJAAjyh3CKNbzhP4sAf7PeZoo"
+    },
+    {
+      "action": "Redeem: alice burns 5,000,000 SPL",
+      "chain": "solana",
+      "detail": "to bcrt1pe8ltypunktexg0sjdy55m5dcdr2rky5rsrqggezkpzrz3069xznqtrd9fr",
+      "id": "57uiY5U3DcRBXug6CWfeDEbRxGcXngGKsbH58vbb2eMTn789mED8MZJYfqMuskXmBY9rpmpuFUXM43KyPaBQ9naE"
+    },
+    {
+      "action": "Reserve pays the Rune to the order's Taproot address",
+      "chain": "bitcoin",
+      "detail": "Runestone edict, 1 confirmation",
+      "id": "102bf40fc00bd42fc19634d43a3ac732509159be372fc09cca369947899fbd2f"
+    },
+    {
+      "action": "Worker settles the order with the Bitcoin txid",
+      "chain": "solana",
+      "detail": "102bf40f…899fbd2f",
+      "id": "619J4sQ4PjLZrHkvvZAJufqDDVmovxTJJEAjgHq4amJuegsfiPeSaa2GcxRoMpUatGHxzY6oxzfqwADVdZyv2qSe"
+    },
+    {
+      "action": "Lock: user sends 2,000,000 Runes to the reserve deposit address",
+      "chain": "bitcoin",
+      "detail": "3 confirmations",
+      "id": "70823268071f4f3a167691eb92d509850a6d6b50f8c67843f2585db405d65256"
+    },
+    {
+      "action": "Worker mints 2,000,000 SPL to alice for the deposit",
+      "chain": "solana",
+      "detail": "70823268…05d65256",
+      "id": "5mWXyyyMFUXAH1ruC2dJfxgjsepSzsJePFJvnSZdcrpuBBVD4w5nAgHP2fZa3Fj41wq9GZjH5mi2JyPBekYjAAck"
+    },
+    {
+      "action": "Redeem: alice burns 1,000,000 SPL (worker will not pay)",
+      "chain": "solana",
+      "detail": "order 2",
+      "id": "VJYdkPyacj5JadpLEZoTLFMv1np2X38XH4CUUaBUi1peAUNbzXj1wACb3YEKeCPfSK4fZhAALdVWqRJ8b44MY7S"
+    },
+    {
+      "action": "72 hours later: anyone triggers the refund",
+      "chain": "solana",
+      "detail": "order 2",
+      "id": "5T1NeALwhNKdZth8gaWMabe6aC4AEppowFzQYCMDCdRWnXtkGy4PYGDr8qYtkABZpEURusr4ubxLB3xvw9ECF5eJ"
+    }
+  ],
+  "title": "Graduate phase 1: end-to-end test"
+}
