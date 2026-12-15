@@ -190,9 +190,17 @@ try {
 
   await step('Buy that fills the curve graduates it', async () => {
     await page.click('#tab-buy');
+    await page.evaluate(() => { window.__cel = []; const A = GRAD.app, orig = A.celebrate; A.celebrate = c => { window.__cel.push(c.id); try { return orig(c); } catch (e) { window.__cel.push('threw: ' + e.message); throw e; } };
+      window.__errs = []; addEventListener('unhandledrejection', e => window.__errs.push(String(e.reason && e.reason.stack || e.reason))); });
     await page.fill('#amt', '3');
     await page.click('#tf button[type=submit]');
-    await page.waitForSelector('.celebrate', { timeout: 90000 });
+    try { await page.waitForSelector('.celebrate', { timeout: 90000 }); }
+    catch (e) {
+      const d = await page.evaluate(() => { const c = GRAD.app.cur, id = location.hash.slice(6); return { cel: window.__cel, errs: window.__errs, terr: (document.querySelector('#terr') || {}).textContent,
+        cur: c && { id: c.id === id, graduated: c.graduated, wasOpen: c.wasOpen, celebrated: c.celebrated, etched: c.etched }, dupes: GRAD.app.coins.filter(x => x.id === id).length, sameObj: GRAD.app.byId(id) === c, view: GRAD.app.view }; });
+      note('Diagnostics: ' + JSON.stringify(d));
+      throw e;
+    }
     await snap('graduated');
     await page.click('#celClose');
     const txt = await page.locator('#curvePanel').innerText();
