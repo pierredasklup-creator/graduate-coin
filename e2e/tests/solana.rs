@@ -86,3 +86,20 @@ async fn full_curve_redeem_lock_refund() {
     // supply accounting: 1e9 - 5e6 burned + 2e6 locked (refund restored)
     assert_eq!(s.mint_supply(&mint).await.unwrap(), (1_000_000_000 - 5_000_000 + 2_000_000) * u);
 }
+
+#[tokio::test]
+async fn small_test_network_threshold() {
+    let (creator, worker, a, mint_kp) = (Keypair::new(), Keypair::new(), Keypair::new(), Keypair::new());
+    let mint = mint_kp.pubkey();
+    let mut s = Sol::start(&[&creator, &worker, &a], 100).await.unwrap();
+    let two = 2 * LAMPORTS_PER_SOL;
+    assert_eq!(code(s.launch_with(&creator, &Keypair::new(), 1_000_000_000, 6, RUNE, &worker.pubkey(), 1).await), Some(9), "threshold too small");
+    s.launch_with(&creator, &mint_kp, 1_000_000_000, 6, RUNE, &worker.pubkey(), two).await.unwrap();
+    s.buy(&a, &mint, LAMPORTS_PER_SOL).await.unwrap();
+    assert!(!s.curve(&mint).await.unwrap().graduated);
+    s.buy(&a, &mint, 5 * LAMPORTS_PER_SOL).await.unwrap(); // clipped at 2 SOL
+    let c = s.curve(&mint).await.unwrap();
+    assert!(c.graduated);
+    assert_eq!(c.real_sol, two);
+    assert_eq!(c.tokens_sold, sellable(c.supply));
+}

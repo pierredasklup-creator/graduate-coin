@@ -1,0 +1,7 @@
+target
+e2e-report
+media
+vendor
+*.html
+deploy/.env
+deploy/*.so*

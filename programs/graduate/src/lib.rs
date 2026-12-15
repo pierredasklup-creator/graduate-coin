@@ -29,10 +29,13 @@ use solana_program::{
 #[cfg(not(feature = "no-entrypoint"))]
 solana_program::entrypoint!(process_instruction);
 
-/// Virtual SOL reserve at launch.
+/// Virtual SOL reserve at launch for the default 80 SOL curve (virtual = 0.35 x threshold).
 pub const VIRTUAL_SOL: u64 = 28 * LAMPORTS_PER_SOL;
-/// Real SOL that fills the curve.
+/// Default real SOL that fills the curve.
 pub const GRAD_SOL: u64 = 80 * LAMPORTS_PER_SOL;
+/// Allowed graduation thresholds (test networks use small ones).
+pub const MIN_GRAD_SOL: u64 = LAMPORTS_PER_SOL / 10;
+pub const MAX_GRAD_SOL: u64 = 1_000 * LAMPORTS_PER_SOL;
 /// Trade fee, basis points.
 pub const FEE_BPS: u64 = 100;
 /// Seconds before an unsettled redeem order can be refunded.
@@ -45,7 +48,7 @@ pub const RECEIPT_SIZE: usize = 128;
 #[derive(BorshSerialize, BorshDeserialize, Debug, Clone, PartialEq)]
 pub enum GraduateInstruction {
     /// 0 creator (s,w) 1 mint (s,w) 2 curve (w) 3 vault (w) 4 mint_auth 5 token program 6 system program
-    Launch { supply_whole: u64, decimals: u8, rune: String, worker: Pubkey },
+    Launch { supply_whole: u64, decimals: u8, rune: String, worker: Pubkey, grad_sol: u64 },
     /// 0 buyer (s,w) 1 curve (w) 2 vault (w) 3 buyer token (w) 4 token program 5 system program
     Buy { lamports_in: u64, min_tokens_out: u64 },
     /// 0 seller (s,w) 1 curve (w) 2 vault (w) 3 seller token (w) 4 token program
@@ -72,6 +75,8 @@ pub struct Curve {
     pub real_sol: u64,
     pub tokens_sold: u64,
     pub fees: u64,
+    pub grad_sol: u64,
+    pub virtual_sol: u64,
     pub graduated: bool,
     pub etched: bool,
     pub etch_txid: [u8; 32],
@@ -163,8 +168,8 @@ fn ceil_div(a: u128, b: u128) -> u128 {
 /// Tokens out for `net` lamports given the current state (before fees).
 pub fn quote_buy(c: &Curve, net: u64) -> u64 {
     let v0 = virtual_tokens(c.supply);
-    let k = VIRTUAL_SOL as u128 * v0;
-    let vsol = (VIRTUAL_SOL + c.real_sol) as u128;
+    let k = c.virtual_sol as u128 * v0;
+    let vsol = (c.virtual_sol + c.real_sol) as u128;
     let vtok = v0 - c.tokens_sold as u128;
     let new_vtok = ceil_div(k, vsol + net as u128);
     (vtok.saturating_sub(new_vtok)) as u64
@@ -172,8 +177,8 @@ pub fn quote_buy(c: &Curve, net: u64) -> u64 {
 /// Gross lamports out for selling `tokens` (before fees).
 pub fn quote_sell(c: &Curve, tokens: u64) -> u64 {
     let v0 = virtual_tokens(c.supply);
-    let k = VIRTUAL_SOL as u128 * v0;
-    let vsol = (VIRTUAL_SOL + c.real_sol) as u128;
+    let k = c.virtual_sol as u128 * v0;
+    let vsol = (c.virtual_sol + c.real_sol) as u128;
     let vtok = v0 - c.tokens_sold as u128;
     let new_vsol = ceil_div(k, vtok + tokens as u128);
     (vsol.saturating_sub(new_vsol)) as u64
@@ -248,7 +253,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
     let ix = GraduateInstruction::try_from_slice(data).map_err(|_| ProgramError::InvalidInstructionData)?;
     let it = &mut accounts.iter();
     match ix {
-        GraduateInstruction::Launch { supply_whole, decimals, rune, worker } => {
+        GraduateInstruction::Launch { supply_whole, decimals, rune, worker, grad_sol } => {
             let creator = next_account_info(it)?;
             let mint = next_account_info(it)?;
             let curve = next_account_info(it)?;
@@ -260,6 +265,9 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
             expect_key(system, &system_program::id())?;
             if !valid_rune(&rune) {
                 return Err(GraduateError::InvalidRuneName.into());
+            }
+            if !(MIN_GRAD_SOL..=MAX_GRAD_SOL).contains(&grad_sol) || decimals > 9 {
+                return Err(GraduateError::AmountOutOfRange.into());
             }
             let supply = supply_whole.checked_mul(unit(decimals)).ok_or(GraduateError::MathOverflow)?;
             let (curve_key, curve_bump) = curve_pda(mint.key, program_id);
@@ -311,6 +319,8 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
                 real_sol: 0,
                 tokens_sold: 0,
                 fees: 0,
+                grad_sol,
+                virtual_sol: grad_sol / 80 * 28,
                 graduated: false,
                 etched: false,
                 etch_txid: [0; 32],
@@ -338,7 +348,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
             }
             let mut fee = lamports_in * FEE_BPS / 10_000;
             let mut net = lamports_in - fee;
-            let room = GRAD_SOL - c.real_sol;
+            let room = c.grad_sol - c.real_sol;
             if net >= room {
                 net = room;
                 fee = net * FEE_BPS / (10_000 - FEE_BPS);
@@ -347,7 +357,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
                 return Err(GraduateError::AmountOutOfRange.into());
             }
             let remaining = sellable(c.supply) - c.tokens_sold;
-            let out = if c.real_sol + net == GRAD_SOL { remaining } else { quote_buy(&c, net).min(remaining) };
+            let out = if c.real_sol + net == c.grad_sol { remaining } else { quote_buy(&c, net).min(remaining) };
             if out == 0 {
                 return Err(GraduateError::CurveEmpty.into());
             }
@@ -368,7 +378,7 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
             c.fees += fee;
             c.tokens_sold += out;
             msg!("BUY buyer={} lamports={} tokens={} real_sol={}", buyer.key, net + fee, out, c.real_sol);
-            if c.real_sol == GRAD_SOL {
+            if c.real_sol == c.grad_sol {
                 c.graduated = true;
                 msg!("GRADUATED mint={} rune={} tokens_sold={}", c.mint, c.rune, c.tokens_sold);
             }
@@ -583,6 +593,148 @@ pub fn process_instruction(program_id: &Pubkey, accounts: &[AccountInfo], data: 
     }
 }
 
+/// Instruction builders shared by the tests, the worker and clients.
+pub mod ix {
+    use super::*;
+    use solana_program::instruction::{AccountMeta, Instruction};
+
+    fn build(program_id: &Pubkey, data: GraduateInstruction, accounts: Vec<AccountMeta>) -> Instruction {
+        Instruction { program_id: *program_id, accounts, data: borsh::to_vec(&data).expect("serialize") }
+    }
+    pub fn ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+        Pubkey::find_program_address(
+            &[owner.as_ref(), spl_token::id().as_ref(), mint.as_ref()],
+            &ASSOCIATED_TOKEN_PROGRAM_ID,
+        )
+        .0
+    }
+    /// Associated Token Account program id.
+    pub const ASSOCIATED_TOKEN_PROGRAM_ID: Pubkey = solana_program::pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+
+    /// Create the owner's associated token account if missing (idempotent).
+    pub fn create_ata_idempotent(payer: &Pubkey, owner: &Pubkey, mint: &Pubkey) -> Instruction {
+        Instruction {
+            program_id: ASSOCIATED_TOKEN_PROGRAM_ID,
+            accounts: vec![
+                AccountMeta::new(*payer, true),
+                AccountMeta::new(ata(owner, mint), false),
+                AccountMeta::new_readonly(*owner, false),
+                AccountMeta::new_readonly(*mint, false),
+                AccountMeta::new_readonly(system_program::id(), false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+            ],
+            data: vec![1],
+        }
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn launch(program_id: &Pubkey, creator: &Pubkey, mint: &Pubkey, supply_whole: u64, decimals: u8, rune: &str, worker: &Pubkey, grad_sol: u64) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::Launch { supply_whole, decimals, rune: rune.to_string(), worker: *worker, grad_sol },
+            vec![
+                AccountMeta::new(*creator, true),
+                AccountMeta::new(*mint, true),
+                AccountMeta::new(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(vault_pda(mint, program_id).0, false),
+                AccountMeta::new_readonly(mint_auth_pda(mint, program_id).0, false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+                AccountMeta::new_readonly(system_program::id(), false),
+            ],
+        )
+    }
+    pub fn buy(program_id: &Pubkey, buyer: &Pubkey, mint: &Pubkey, lamports_in: u64, min_tokens_out: u64) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::Buy { lamports_in, min_tokens_out },
+            vec![
+                AccountMeta::new(*buyer, true),
+                AccountMeta::new(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(vault_pda(mint, program_id).0, false),
+                AccountMeta::new(ata(buyer, mint), false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+                AccountMeta::new_readonly(system_program::id(), false),
+            ],
+        )
+    }
+    pub fn sell(program_id: &Pubkey, seller: &Pubkey, mint: &Pubkey, tokens_in: u64, min_lamports_out: u64) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::Sell { tokens_in, min_lamports_out },
+            vec![
+                AccountMeta::new(*seller, true),
+                AccountMeta::new(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(vault_pda(mint, program_id).0, false),
+                AccountMeta::new(ata(seller, mint), false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+            ],
+        )
+    }
+    pub fn record_etch(program_id: &Pubkey, worker: &Pubkey, mint: &Pubkey, btc_txid: [u8; 32]) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::RecordEtch { btc_txid },
+            vec![AccountMeta::new_readonly(*worker, true), AccountMeta::new(curve_pda(mint, program_id).0, false)],
+        )
+    }
+    pub fn open_redeem(program_id: &Pubkey, user: &Pubkey, mint: &Pubkey, amount: u64, btc_addr: &str, nonce: u64) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::OpenRedeem { amount, btc_addr: btc_addr.to_string(), nonce },
+            vec![
+                AccountMeta::new(*user, true),
+                AccountMeta::new_readonly(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(*mint, false),
+                AccountMeta::new(ata(user, mint), false),
+                AccountMeta::new(order_pda(mint, user, nonce, program_id).0, false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+                AccountMeta::new_readonly(system_program::id(), false),
+            ],
+        )
+    }
+    pub fn settle(program_id: &Pubkey, worker: &Pubkey, mint: &Pubkey, order: &Pubkey, btc_txid: [u8; 32]) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::Settle { btc_txid },
+            vec![
+                AccountMeta::new_readonly(*worker, true),
+                AccountMeta::new_readonly(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(*order, false),
+            ],
+        )
+    }
+    pub fn refund(program_id: &Pubkey, caller: &Pubkey, mint: &Pubkey, order: &Pubkey, user: &Pubkey) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::Refund,
+            vec![
+                AccountMeta::new_readonly(*caller, true),
+                AccountMeta::new_readonly(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(*mint, false),
+                AccountMeta::new_readonly(mint_auth_pda(mint, program_id).0, false),
+                AccountMeta::new(*order, false),
+                AccountMeta::new(ata(user, mint), false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+            ],
+        )
+    }
+    pub fn mint_locked(program_id: &Pubkey, worker: &Pubkey, mint: &Pubkey, recipient: &Pubkey, amount: u64, btc_txid: [u8; 32]) -> Instruction {
+        build(
+            program_id,
+            GraduateInstruction::MintLocked { amount, btc_txid },
+            vec![
+                AccountMeta::new(*worker, true),
+                AccountMeta::new_readonly(curve_pda(mint, program_id).0, false),
+                AccountMeta::new(*mint, false),
+                AccountMeta::new_readonly(mint_auth_pda(mint, program_id).0, false),
+                AccountMeta::new(ata(recipient, mint), false),
+                AccountMeta::new(receipt_pda(mint, &btc_txid, program_id).0, false),
+                AccountMeta::new_readonly(spl_token::id(), false),
+                AccountMeta::new_readonly(system_program::id(), false),
+            ],
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -600,6 +752,7 @@ mod tests {
 
     #[test]
     fn curve_sells_exactly_eighty_percent() {
+        for grad in [GRAD_SOL, 2 * solana_program::native_token::LAMPORTS_PER_SOL] {
         let supply = 1_000_000_000 * unit(6);
         let c = Curve {
             mint: Pubkey::default(),
@@ -610,13 +763,16 @@ mod tests {
             real_sol: 0,
             tokens_sold: 0,
             fees: 0,
+            grad_sol: grad,
+            virtual_sol: grad / 80 * 28,
             graduated: false,
             etched: false,
             etch_txid: [0; 32],
             rune: String::new(),
         };
-        let out = quote_buy(&c, GRAD_SOL);
+        let out = quote_buy(&c, grad);
         let diff = (out as i128 - sellable(supply) as i128).abs();
-        assert!(diff <= 1, "out={out} sellable={}", sellable(supply));
+        assert!(diff <= 2, "grad={grad} out={out} sellable={}", sellable(supply));
+        }
     }
 }

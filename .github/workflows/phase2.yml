@@ -1,0 +1,122 @@
+name: Phase 2 worker
+
+on:
+  push:
+    branches: [main, phase2]
+    paths-ignore: ["*.html", "media/**", "vendor/**", "src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BITCOIN_VERSION: "29.0"
+  ORD_VERSION: "0.23.3"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  itest:
+    name: Worker integration (local validator + Bitcoin regtest + ord)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Bitcoin Core (checksum verified) and ord
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          f="bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz"
+          curl -fsSLO "https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/${f}"
+          curl -fsSLO "https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/SHA256SUMS"
+          sha256sum --ignore-missing -c SHA256SUMS
+          tar xzf "$f"
+          echo "$RUNNER_TEMP/bitcoin-${BITCOIN_VERSION}/bin" >> "$GITHUB_PATH"
+          curl -fsSL "https://github.com/ordinals/ord/releases/download/${ORD_VERSION}/ord-${ORD_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz
+          echo "$(dirname "$(find "$RUNNER_TEMP" -maxdepth 2 -name ord -type f | head -1)")" >> "$GITHUB_PATH"
+
+      - name: Install Solana CLI (Agave)
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Build program (SBF), worker and test driver
+        run: |
+          cargo build-sbf --manifest-path programs/graduate/Cargo.toml
+          cargo build --release -p graduate-worker
+          cargo test --release -p graduate-worker
+
+      - name: Start local chains, deploy with the worker, run the worker, run the test
+        env:
+          NETWORK: regtest
+          BITCOIN_RPC_URL: http://127.0.0.1:18443
+          BITCOIN_RPC_USER: graduate
+          BITCOIN_RPC_PASSWORD: graduate
+          ORD_SERVER_URL: http://127.0.0.1:8080
+          SOLANA_RPC_URL: http://127.0.0.1:8899
+          POLL_SECS: "3"
+          OUT_DIR_REPORT: e2e-report
+        run: |
+          set -euo pipefail
+          export DATA_DIR="$RUNNER_TEMP/worker" ITEST_DATA="$RUNNER_TEMP/itest"
+          mkdir -p "$RUNNER_TEMP/btc" logs
+          bitcoind -regtest -datadir="$RUNNER_TEMP/btc" -rpcuser=graduate -rpcpassword=graduate -txindex=1 -fallbackfee=0.0001 -daemon
+          until bitcoin-cli -regtest -rpcuser=graduate -rpcpassword=graduate getblockcount >/dev/null 2>&1; do sleep 1; done
+          bitcoin-cli -regtest -rpcuser=graduate -rpcpassword=graduate createwallet boot >/dev/null
+          addr=$(bitcoin-cli -regtest -rpcuser=graduate -rpcpassword=graduate -rpcwallet=boot getnewaddress)
+          bitcoin-cli -regtest -rpcuser=graduate -rpcpassword=graduate generatetoaddress 101 "$addr" >/dev/null
+          nohup ord --chain=regtest --index-runes --index-addresses --bitcoin-rpc-url=http://127.0.0.1:18443 \
+            --bitcoin-rpc-username=graduate --bitcoin-rpc-password=graduate --data-dir="$RUNNER_TEMP/ord" \
+            server --http-port 8080 > logs/ord.log 2>&1 &
+          nohup solana-test-validator --reset --quiet --ledger "$RUNNER_TEMP/ledger" > logs/validator.log 2>&1 &
+          until solana cluster-version --url http://127.0.0.1:8899 >/dev/null 2>&1; do sleep 1; done
+
+          W=./target/release/graduate-worker
+          $W init | tee logs/init.txt
+          WORKER=$(grep WORKER_ADDRESS logs/init.txt | cut -d= -f2)
+          PROGRAM_ID=$(grep PROGRAM_ID logs/init.txt | cut -d= -f2)
+          solana airdrop 100 "$WORKER" --url http://127.0.0.1:8899
+          $W deploy-program target/deploy/graduate.so | tee logs/deploy.txt
+          nohup $W run > logs/worker.log 2>&1 &
+          PROGRAM_ID="$PROGRAM_ID" ./target/release/itest
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f e2e-report/ITEST.md ]; then cat e2e-report/ITEST.md >> "$GITHUB_STEP_SUMMARY"; fi
+          echo '### Worker log (last 60 lines)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -60 logs/worker.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish report to the itest-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          cp e2e-report/ITEST.md "$RUNNER_TEMP/results/" 2>/dev/null || echo "# No report produced" > "$RUNNER_TEMP/results/ITEST.md"
+          cp logs/*.log logs/*.txt "$RUNNER_TEMP/results/" 2>/dev/null || true
+          printf 'run: %s\ncommit: %s\nbranch: %s\njob_status: %s\n' "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" "$GITHUB_SHA" "$GITHUB_REF_NAME" "${{ job.status }}" > "$RUNNER_TEMP/results/RUN.txt"
+          cd "$RUNNER_TEMP/results"
+          git init -q -b itest-results
+          git config user.name "graduate-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Worker integration report for ${GITHUB_SHA::7} (${{ job.status }})"
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" itest-results
+
+  docker-arm:
+    name: Build the VM image on ARM (same CPU as the Oracle VM)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build -f deploy/Dockerfile -t graduate-node .
+      - name: Smoke test the binaries
+        run: |
+          docker run --rm graduate-node bitcoind -version | head -1
+          docker run --rm graduate-node ord --version
+          docker run --rm -e DATA_DIR=/tmp/w graduate-node graduate-worker init

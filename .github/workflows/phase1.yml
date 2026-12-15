@@ -3,7 +3,7 @@ name: Phase 1 end-to-end
 on:
   push:
     branches: [main, phase1-e2e]
-    paths-ignore: ["*.html", "media/**", "vendor/**", "src/**"]
+    paths-ignore: ["*.html", "media/**", "vendor/**", "src/**", "deploy/**"]
   workflow_dispatch:
 
 permissions:
@@ -114,3 +114,13 @@ jobs:
         with:
           name: graduate-program-so
           path: target/deploy/graduate.so
+      - name: Publish the program to the program-latest release (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd target/deploy
+          sha256sum graduate.so > graduate.so.sha256
+          gh release view program-latest >/dev/null 2>&1 || gh release create program-latest --title "Graduate program (latest main build)" --notes "Built by CI from main. Used by deploy/go-live.sh. Checksum in graduate.so.sha256."
+          gh release upload program-latest graduate.so graduate.so.sha256 --clobber

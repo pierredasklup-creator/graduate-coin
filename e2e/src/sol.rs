@@ -87,9 +87,14 @@ impl Sol {
     }
 
     pub async fn launch(&mut self, creator: &Keypair, mint: &Keypair, supply_whole: u64, decimals: u8, rune: &str, worker: &Pubkey) -> TxResult {
+        self.launch_with(creator, mint, supply_whole, decimals, rune, worker, graduate::GRAD_SOL).await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn launch_with(&mut self, creator: &Keypair, mint: &Keypair, supply_whole: u64, decimals: u8, rune: &str, worker: &Pubkey, grad_sol: u64) -> TxResult {
         let m = mint.pubkey();
         let ix = self.ix(
-            GI::Launch { supply_whole, decimals, rune: rune.to_string(), worker: *worker },
+            GI::Launch { supply_whole, decimals, rune: rune.to_string(), worker: *worker, grad_sol },
             vec![
                 AccountMeta::new(creator.pubkey(), true),
                 AccountMeta::new(m, true),

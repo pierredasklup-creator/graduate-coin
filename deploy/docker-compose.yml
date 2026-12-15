@@ -1,0 +1,56 @@
+# Graduate phase 2 test deployment: Bitcoin signet + ord + worker + HTTPS API.
+# Settings come from deploy/.env (created by setup.sh).
+x-node: &node
+  image: graduate-node
+  restart: unless-stopped
+
+services:
+  bitcoind:
+    <<: *node
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    command: >
+      bitcoind -signet -server -txindex=1 -printtoconsole -dbcache=1000
+      -rpcbind=0.0.0.0 -rpcallowip=0.0.0.0/0
+      -rpcuser=${BITCOIN_RPC_USER} -rpcpassword=${BITCOIN_RPC_PASSWORD}
+      -datadir=/data/bitcoin
+    volumes: [bitcoin:/data/bitcoin]
+
+  ord:
+    <<: *node
+    depends_on: [bitcoind]
+    command: >
+      ord --chain=signet --index-runes --index-addresses
+      --bitcoin-rpc-url=http://bitcoind:38332
+      --bitcoin-rpc-username=${BITCOIN_RPC_USER} --bitcoin-rpc-password=${BITCOIN_RPC_PASSWORD}
+      --data-dir=/data/ord server --http-port 8080
+    volumes: [ord:/data/ord]
+
+  worker:
+    <<: *node
+    depends_on: [ord]
+    command: graduate-worker run
+    environment:
+      NETWORK: signet
+      DATA_DIR: /data/worker
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL}
+      BITCOIN_RPC_URL: http://bitcoind:38332
+      BITCOIN_RPC_USER: ${BITCOIN_RPC_USER}
+      BITCOIN_RPC_PASSWORD: ${BITCOIN_RPC_PASSWORD}
+      ORD_SERVER_URL: http://ord:8080
+      API_ADDR: 0.0.0.0:8787
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN}
+    volumes: [worker:/data/worker]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [worker]
+    command: caddy reverse-proxy --from ${PUBLIC_HOST} --to worker:8787
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+
+volumes:
+  bitcoin:
+  ord:
+  worker:
+  caddy:
