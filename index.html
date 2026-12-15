@@ -1334,7 +1334,8 @@ const send=async(ixs,extra=[],onStage)=>{if(!provider||!W.addr)throw new Error('
   if(r.value.err)throw new Error('Transaction failed: '+JSON.stringify(r.value.err));return sig;};
 
 /* coins */
-const toCoin=(curve,cv,old)=>{const id=cv.mint.toBase58(),u=10**cv.decimals,sup=Number(cv.supply)/u;
+const toCoin=(curve,cv,old)=>{if(old&&((old.graduated&&!cv.graduated)||(old.etched&&!cv.etched)))return old;/* stale read: graduation and etching only move forward */
+  const id=cv.mint.toBase58(),u=10**cv.decimals,sup=Number(cv.supply)/u;
   const p={vSol0:Number(cv.virtual_sol)/1e9,vTok0:sup*1.08,supply:sup,grad:Number(cv.grad_sol)/1e9};p.K=p.vSol0*p.vTok0;
   const c=old||{trades:[],hist:[],vols:[],vol:0,redeemed:0,holders:null,sym:'¤',vel:0};
   Object.assign(c,{id,p,curve,mintPk:cv.mint,mint:id,creator:cv.creator.toBase58(),name:cv.name,ticker:cv.ticker,rune:c.etchedRune||cv.rune,
@@ -1344,16 +1345,19 @@ const toCoin=(curve,cv,old)=>{const id=cv.mint.toBase58(),u=10**cv.decimals,sup=
     etchTx:cv.etched?hex(cv.etch_txid):null});
   if(!c.hist.length||!c.tradesLoaded){c.hist=[A.st(0,p).price,A.st(c.real,p).price];c.vols=[0,0];}
   if(c.graduated&&!c.tradesLoaded)c.gradIdx=1;
+  if(!c.graduated)c.wasOpen=true;
   return c;};
+/* celebrate once, when a coin this page saw on the curve is now graduated */
+const maybeCelebrate=c=>{if(!c.graduated||!c.wasOpen||c.celebrated)return false;if(A.view!=='coin'||A.cur!==c)return false;c.celebrated=true;A.renderCoin(c.id);A.celebrate(c);return true;};
 const rerender=()=>{const v=A.view;if(v==='board')A.renderBoard();else if(v==='home')A.renderHome();else if(v==='coin'&&!A.cur)A.renderRoute(true);};
 const loadCurves=async()=>{const accs=await conn.getProgramAccounts(PID,{commitment:'confirmed',filters:[{dataSize:512}]});
   for(const {pubkey,account} of accs){let cv;try{cv=decodeCurve(account.data);}catch(_){continue;}
     const old=A.byId(cv.mint.toBase58()),wasGrad=old&&old.graduated,wasReal=old&&old.real,wasEtched=old&&old.etched;
     const c=toCoin(pubkey,cv,old);if(!old){A.coins.push(c);continue;}
-    if(c.real!==wasReal||c.etched!==wasEtched)onChanged(c,!wasGrad&&c.graduated);}
+    if(c.real!==wasReal||c.etched!==wasEtched||c.graduated!==wasGrad)onChanged(c);}
   A.coins.sort((a,b)=>a.age-b.age);live.loaded=true;};
-const onChanged=async(c,justGrad)=>{if(A.view==='coin'&&A.cur===c){await loadTrades(c).catch(()=>{});
-    if(justGrad){A.renderCoin(c.id);A.celebrate(c);}else{A.refresh(c);A.renderCurvePanel();if(c.graduated)A.renderAct();}}
+const onChanged=async c=>{if(A.view==='coin'&&A.cur===c){await loadTrades(c).catch(()=>{});
+    if(!maybeCelebrate(c)){A.refresh(c);A.renderCurvePanel();if(c.graduated)A.renderAct();}}
   else A.refresh(c);};
 const loadTrades=async c=>{const sigs=(await conn.getSignaturesForAddress(c.curve,{limit:25},'confirmed')).filter(s=>!s.err);
   if(sigs.length&&c.lastSig===sigs[0].signature)return;
@@ -1373,8 +1377,8 @@ const loadTrades=async c=>{const sigs=(await conn.getSignaturesForAddress(c.curv
 const pollCoin=async()=>{const c=A.cur;if(A.view!=='coin'||!c||!c.curve)return;
   const ai=await conn.getAccountInfo(c.curve,'confirmed');if(!ai)return;const cv=decodeCurve(ai.data);
   const wasGrad=c.graduated,wasReal=c.real,wasEtched=c.etched,first=!c.tradesLoaded;toCoin(c.curve,cv,c);
-  if(first||c.real!==wasReal||c.etched!==wasEtched){await loadTrades(c);if(!wasGrad&&c.graduated){A.renderCoin(c.id);A.celebrate(c);}
-    else if(first){A.renderQuick();A.renderTrades();A.renderCurvePanel();const ch=A.chart;if(ch)ch.draw();}else{A.refresh(c);if(c.etched!==wasEtched)A.renderAct();}}};
+  if(first||c.real!==wasReal||c.etched!==wasEtched||c.graduated!==wasGrad){await loadTrades(c);if(maybeCelebrate(c)){}
+    else if(first){A.renderQuick();A.renderTrades();A.renderCurvePanel();const ch=A.chart;if(ch)ch.draw();}else{A.refresh(c);if(c.etched!==wasEtched||c.graduated!==wasGrad)A.renderAct();}}};
 
 /* worker status and proof of reserve */
 const loadStatus=async()=>{status=await api('/api/status');const n=(status.network&&status.network.bitcoin)||'signet';btcNet=live.btcNet=n;
