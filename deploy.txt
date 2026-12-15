@@ -1,0 +1,10 @@
+Deploying 150288 bytes as ATv8eyqFPtgntiVwYiGrD7YjWuNNwCXYBgmJCgxb9zXd; needs about 2.210 SOL, wallet has 100.000 SOL
+  wrote 1/167 chunks
+  wrote 26/167 chunks
+  wrote 51/167 chunks
+  wrote 76/167 chunks
+  wrote 101/167 chunks
+  wrote 126/167 chunks
+  wrote 151/167 chunks
+  wrote 167/167 chunks
+Deployed program ATv8eyqFPtgntiVwYiGrD7YjWuNNwCXYBgmJCgxb9zXd

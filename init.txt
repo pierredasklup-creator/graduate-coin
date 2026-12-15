@@ -1,0 +1,3 @@
+WORKER_ADDRESS=AoFfPGqiK1ZSiwmHKmyTATweuqj5Wn6HvaSJQxHPjbVc
+PROGRAM_ID=ATv8eyqFPtgntiVwYiGrD7YjWuNNwCXYBgmJCgxb9zXd
+Keys are in /home/runner/work/_temp/worker/keys. Back them up; they control the program and the worker.
