@@ -1,0 +1,17 @@
+[package]
+name = "graduate"
+version = "0.1.0"
+edition = "2021"
+description = "Graduate launchpad program: bonding curve, graduation, Rune redemption and lock-minting"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+borsh = { version = "1.5", features = ["derive"] }
+solana-program = "2.1"
+spl-token = { version = "7.0", features = ["no-entrypoint"] }

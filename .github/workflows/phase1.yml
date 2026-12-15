@@ -1,0 +1,116 @@
+name: Phase 1 end-to-end
+
+on:
+  push:
+    branches: [main, phase1-e2e]
+    paths-ignore: ["*.html", "media/**", "vendor/**", "src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BITCOIN_VERSION: "29.0"
+  ORD_VERSION: "0.23.3"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  e2e:
+    name: Solana curve → Bitcoin Rune → two-way redemption
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Bitcoin Core ${{ env.BITCOIN_VERSION }} (checksum verified)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          f="bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz"
+          curl -fsSLO "https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/${f}"
+          curl -fsSLO "https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_VERSION}/SHA256SUMS"
+          sha256sum --ignore-missing -c SHA256SUMS
+          tar xzf "$f"
+          echo "$RUNNER_TEMP/bitcoin-${BITCOIN_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Install ord ${{ env.ORD_VERSION }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL "https://github.com/ordinals/ord/releases/download/${ORD_VERSION}/ord-${ORD_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz
+          dir=$(dirname "$(find "$RUNNER_TEMP" -maxdepth 2 -name ord -type f | head -1)")
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: bitcoind -version | head -1 && ord --version && rustc --version
+
+      - name: Program unit tests and Solana runtime tests
+        run: cargo test --release -p graduate -p graduate-e2e
+
+      - name: End-to-end run (Solana runtime + Bitcoin regtest + ord)
+        env:
+          OUT_DIR_REPORT: e2e-report
+        run: cargo run --release --bin e2e
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f e2e-report/REPORT.md ]; then cat e2e-report/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo "No report produced" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload report and chain logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-report
+          path: |
+            e2e-report/REPORT.md
+            e2e-report/report.json
+            e2e-report/chain/ord-server.log
+            e2e-report/chain/etch.yaml
+          if-no-files-found: warn
+
+      - name: Publish report to the e2e-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          cp e2e-report/REPORT.md e2e-report/report.json "$RUNNER_TEMP/results/" 2>/dev/null || echo "# No report produced" > "$RUNNER_TEMP/results/REPORT.md"
+          cp e2e-report/chain/ord-server.log "$RUNNER_TEMP/results/" 2>/dev/null || true
+          {
+            echo "run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "commit: ${GITHUB_SHA}"
+            echo "branch: ${GITHUB_REF_NAME}"
+            echo "job_status: ${{ job.status }}"
+            echo "date: $(date -u +%FT%TZ)"
+          } > "$RUNNER_TEMP/results/RUN.txt"
+          cd "$RUNNER_TEMP/results"
+          git init -q -b e2e-results
+          git config user.name "graduate-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Phase 1 report for ${GITHUB_SHA::7} (${{ job.status }})"
+          git push -fq "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" e2e-results
+
+  sbf-build:
+    name: Build the program for Solana (SBF)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Solana CLI (Agave)
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: cargo build-sbf
+        run: cargo build-sbf --manifest-path programs/graduate/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graduate-program-so
+          path: target/deploy/graduate.so

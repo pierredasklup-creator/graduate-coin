@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["programs/graduate", "e2e"]
+
+[profile.release]
+overflow-checks = true
