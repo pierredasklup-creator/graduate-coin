@@ -46,7 +46,7 @@ async fn status(AxState(st): S) -> Response {
     let b = st.btc.clone();
     let w = st.cfg.reserve_wallet.clone();
     let (height, ord_height, funding, sats) = blk(move || {
-        let funding = b.receive(&w).ok();
+        let funding = b.funding_address(&w).ok();
         let sats = b.cardinal_sats(&w).ok();
         (b.height().ok(), b.ord_height(), funding, sats)
     })

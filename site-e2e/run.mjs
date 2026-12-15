@@ -97,7 +97,10 @@ const writeReport = () => {
 // ---- keep mining so etchings and deposits confirm ----
 let mining = true;
 const miner = (() => { try { return cli('-rpcwallet=itest-miner', 'getnewaddress'); } catch { cli('createwallet', 'site-miner'); return cli('-rpcwallet=site-miner', 'getnewaddress'); } })();
-const mineLoop = async () => { while (mining) { try { cli('generatetoaddress', '1', miner); } catch {} await new Promise(r => setTimeout(r, 3000)); } };
+// mine a block every 3 s, but only once ord has indexed the current tip: on a slow runner,
+// mining faster than ord indexes leaves the worker waiting for sync indefinitely
+const ordHeight = async () => { try { return Number(await (await fetch(env('ORD_SERVER_URL', 'http://127.0.0.1:8080') + '/blockheight')).text()); } catch { return -1; } };
+const mineLoop = async () => { while (mining) { try { if ((await ordHeight()) >= Number(cli('getblockcount'))) cli('generatetoaddress', '1', miner); } catch {} await new Promise(r => setTimeout(r, 3000)); } };
 mineLoop();
 
 const browser = await chromium.launch();

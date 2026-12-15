@@ -6,7 +6,12 @@ use crate::config::Config;
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::Value;
 use std::process::Command;
+use std::sync::Mutex;
 use std::time::Duration;
+
+/// ord keeps each wallet in a database that only one process may open at a time.
+/// The worker's loops and its HTTP API all call `ord wallet`, so calls are serialised.
+static ORD_WALLET: Mutex<()> = Mutex::new(());
 
 #[derive(Clone)]
 pub struct Btc {
@@ -123,12 +128,16 @@ impl Btc {
     pub fn wallet(&self, name: &str, args: &[&str]) -> Result<Value> {
         let mut attempt = 0;
         loop {
-            let out = self.wallet_cmd(name).args(args).output().context("run ord")?;
+            let out = {
+                let _guard = ORD_WALLET.lock().unwrap_or_else(|p| p.into_inner());
+                self.wallet_cmd(name).args(args).output().context("run ord")?
+            };
             if out.status.success() {
                 return serde_json::from_slice(&out.stdout).with_context(|| format!("parse ord output: {}", String::from_utf8_lossy(&out.stdout)));
             }
             let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-            if attempt < 15 && (err.contains("blocks behind") || err.contains("failed to synchronize")) {
+            // "Database already open": another process (an operator's manual `ord wallet`) holds the lock.
+            if attempt < 15 && (err.contains("blocks behind") || err.contains("failed to synchronize") || err.contains("Database already open")) {
                 attempt += 1;
                 std::thread::sleep(Duration::from_secs(2));
                 continue;
@@ -145,6 +154,20 @@ impl Btc {
             self.wallet(name, &["create"])?;
         }
         Ok(())
+    }
+
+    /// The reserve's public funding address: created once and then reused, so the
+    /// address the website publishes stays the same.
+    pub fn funding_address(&self, name: &str) -> Result<String> {
+        let path = self.cfg.data_dir.join(format!("{name}-funding-address"));
+        if let Ok(a) = std::fs::read_to_string(&path) {
+            if !a.trim().is_empty() {
+                return Ok(a.trim().to_string());
+            }
+        }
+        let a = self.receive(name)?;
+        std::fs::write(&path, &a).context("store funding address")?;
+        Ok(a)
     }
 
     pub fn receive(&self, name: &str) -> Result<String> {
