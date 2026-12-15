@@ -1462,10 +1462,11 @@ live.lockUI=async(tp,c)=>{if(!W.addr){tp.innerHTML=`<p style="color:var(--mute);
    <h3 style="font-size:15px;margin:18px 0 8px">Your deposits</h3><div class="scroll"><table class="trades"><thead><tr><th scope="col">Bitcoin tx</th><th scope="col">${esc(c.ticker)}</th><th scope="col">Confs</th><th scope="col">Status</th></tr></thead><tbody id="depRows"><tr><td colspan="4" style="color:var(--mute)">None yet</td></tr></tbody></table></div>`;
   try{const r=await api('/api/deposit-address',{wallet:W.addr});const box=$('#depBox',tp);if(box)box.innerHTML=`<code>${esc(r.address)}</code><button type="button" class="btn sm" data-copy="${esc(r.address)}">Copy</button>`;}
   catch(e){const box=$('#depBox',tp);if(box)box.innerHTML=`<code class="err">${esc(errMsg(e))}</code>`;return;}
-  const rows=$('#depRows',tp);const seen={};
+  const rows=$('#depRows',tp);let seen=null;/* deposit txid -> status at the previous poll; the first poll is the baseline */
   const poll=async()=>{if(!rows.isConnected)return;try{const a=await api('/api/activity?wallet='+encodeURIComponent(W.addr));const ds=(a.deposits||[]).filter(d=>d.mint===c.id);
     if(ds.length)rows.innerHTML=ds.map(d=>`<tr><td>${link(live.btcTx(d.txid),short(d.txid,6,6))}</td><td>${big(d.amount/c.u)}</td><td>${d.confirmations}</td><td>${d.sig?link(live.solTx(d.sig),d.status):esc(d.status)}</td></tr>`).join('');
-    for(const d of ds){if(d.status==='minted'&&seen[d.txid]!=='minted'&&seen[d.txid]!==undefined){toast(`Minted ${big(d.amount/c.u)} ${c.ticker} SPL`);refreshWallet();loadReserve().catch(()=>{});}seen[d.txid]=d.status;}}catch(_){}
+    const first=!seen;seen=seen||{};
+    for(const d of ds){if(!first&&d.status==='minted'&&seen[d.txid]!=='minted'){toast(`Minted ${big(d.amount/c.u)} ${c.ticker} SPL`);refreshWallet().catch(()=>{});loadReserve().catch(()=>{});}seen[d.txid]=d.status;}}catch(_){}
     setTimeout(poll,8000);};poll();};
 
 live.launchPanel=(out,dl,a)=>{const h=$('h2',out);if(h)h.textContent='Ready to launch on Solana '+CLUSTER;
