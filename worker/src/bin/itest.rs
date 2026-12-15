@@ -86,6 +86,18 @@ fn cli(args: &[&str]) -> Result<String> {
 }
 
 fn ord_user(args: &[&str]) -> Result<Value> {
+    for _ in 0..15 {
+        match ord_user_once(args) {
+            Err(e) if e.to_string().contains("blocks behind") || e.to_string().contains("failed to synchronize") => {
+                std::thread::sleep(Duration::from_secs(2));
+            }
+            other => return other,
+        }
+    }
+    ord_user_once(args)
+}
+
+fn ord_user_once(args: &[&str]) -> Result<Value> {
     let out = Command::new(env("ORD_BIN", "ord"))
         .args([
             "--chain=regtest".to_string(),

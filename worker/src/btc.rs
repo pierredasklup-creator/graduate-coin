@@ -119,12 +119,22 @@ impl Btc {
     }
 
     /// Run an ord wallet subcommand and parse its JSON output.
+    /// Retries for up to ~30 s while ord is still indexing the newest block.
     pub fn wallet(&self, name: &str, args: &[&str]) -> Result<Value> {
-        let out = self.wallet_cmd(name).args(args).output().context("run ord")?;
-        if !out.status.success() {
-            bail!("ord wallet {name} {:?}: {}", args, String::from_utf8_lossy(&out.stderr).trim());
+        let mut attempt = 0;
+        loop {
+            let out = self.wallet_cmd(name).args(args).output().context("run ord")?;
+            if out.status.success() {
+                return serde_json::from_slice(&out.stdout).with_context(|| format!("parse ord output: {}", String::from_utf8_lossy(&out.stdout)));
+            }
+            let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            if attempt < 15 && (err.contains("blocks behind") || err.contains("failed to synchronize")) {
+                attempt += 1;
+                std::thread::sleep(Duration::from_secs(2));
+                continue;
+            }
+            bail!("ord wallet {name} {:?}: {}", args, err);
         }
-        serde_json::from_slice(&out.stdout).with_context(|| format!("parse ord output: {}", String::from_utf8_lossy(&out.stdout)))
     }
 
     /// Create the ord wallet if Bitcoin Core does not have it yet.

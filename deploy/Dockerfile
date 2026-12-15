@@ -10,7 +10,7 @@ RUN cargo build --release -p graduate-worker && cp target/release/graduate-worke
 
 FROM debian:bookworm-slim
 ARG BITCOIN_VERSION=29.0
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl libssl3 && rm -rf /var/lib/apt/lists/*
 # Official Bitcoin Core release, checked against the published SHA256SUMS.
 RUN set -eux; \
     case "$(uname -m)" in aarch64) a=aarch64-linux-gnu ;; x86_64) a=x86_64-linux-gnu ;; *) echo "unsupported arch"; exit 1 ;; esac; \
