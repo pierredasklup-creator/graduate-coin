@@ -10,7 +10,7 @@ let seed = 20240420;
 const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
 const B32='qpzry9x8gf2tvdw0s3jn54khce6mua7l', B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', HEX='0123456789abcdef';
 const rstr=(set,n)=>Array.from({length:n},()=>set[Math.floor(rnd()*set.length)]).join('');
-const hex=n=>rstr(HEX,n), short=(s,a=6,b=6)=>s.slice(0,a)+'…'+s.slice(-b);
+const hex=n=>rstr(HEX,n), short=(s,a=6,b=6)=>s?s.slice(0,a)+'…'+s.slice(-b):'–';
 const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const big=n=>n==null?'–':n>=1e9?fmt(n/1e9,2)+'B':n>=1e6?fmt(n/1e6,1)+'M':n>=1e3?fmt(n/1e3,1)+'K':fmt(n,0);
 const HEIGHT0=979412;
@@ -175,7 +175,7 @@ const renderCoin=id=>{const c=byId(id); const root=$('#coinRoot');
      <div class="chartbox"><canvas id="chart" role="img" aria-label="Price history of ${esc(c.name)}"></canvas></div></section>
     <section class="panel" aria-labelledby="trH"><h2 id="trH">Recent trades</h2><div class="scroll"><table class="trades"><thead><tr><th scope="col">Side</th><th scope="col">SOL</th><th scope="col">${esc(c.ticker)}</th><th scope="col">Account</th><th scope="col">Age</th></tr></thead><tbody id="trBody"></tbody></table></div></section>
     <section class="panel" aria-labelledby="abH"><h2 id="abH">About</h2><p style="color:var(--mute)">${esc(c.desc)}</p>
-     <div class="quote" style="margin:0"><div class="kv"><span>Rune</span><b class="rune" style="font-size:14px">${runeHTML(c.rune)}</b></div><div class="kv"><span>Divisibility · symbol</span><b>${c.div} · ${esc(c.sym)}</b></div><div class="kv"><span>Curve program</span><b class="tx">${short(PROGRAM,6,6)}</b></div>${c.graduated?`<div class="kv"><span>Commit tx</span><b class="tx">${short(c.commitTx,8,8)}</b></div>`:''}</div></section>
+     <div class="quote" style="margin:0"><div class="kv"><span>Rune</span><b class="rune" style="font-size:14px">${runeHTML(c.rune)}</b></div><div class="kv"><span>Divisibility · symbol</span><b>${c.div} · ${esc(c.sym)}</b></div><div class="kv"><span>Curve program</span><b class="tx">${short(PROGRAM,6,6)}</b></div>${c.graduated&&c.commitTx?`<div class="kv"><span>Commit tx</span><b class="tx">${short(c.commitTx,8,8)}</b></div>`:''}</div></section>
    </div>
    <div><section class="panel" aria-labelledby="cvH" id="curvePanel"></section><section class="panel" id="actPanel"></section></div>
   </div>`;

@@ -90,7 +90,7 @@ const toCoin=(curve,cv,old)=>{if(old&&((old.graduated&&!cv.graduated)||(old.etch
   if(!c.graduated)c.wasOpen=true;
   return c;};
 /* celebrate once, when a coin this page saw on the curve is now graduated */
-const maybeCelebrate=c=>{if(!c.graduated||!c.wasOpen||c.celebrated)return false;if(A.view!=='coin'||A.cur!==c)return false;c.celebrated=true;A.renderCoin(c.id);A.celebrate(c);return true;};
+const maybeCelebrate=c=>{if(!c.graduated||!c.wasOpen||c.celebrated)return false;if(A.view!=='coin'||A.cur!==c)return false;A.renderCoin(c.id);c.celebrated=true;A.celebrate(c);return true;};
 const rerender=()=>{const v=A.view;if(v==='board')A.renderBoard();else if(v==='home')A.renderHome();else if(v==='coin'&&!A.cur)A.renderRoute(true);};
 const loadCurves=async()=>{const accs=await conn.getProgramAccounts(PID,{commitment:'confirmed',filters:[{dataSize:512}]});
   for(const {pubkey,account} of accs){let cv;try{cv=decodeCurve(account.data);}catch(_){continue;}
@@ -164,17 +164,21 @@ const airdropBtn=()=>{if(CLUSTER==='mainnet-beta'||$('#airdrop'))return;const b=
 /* actions */
 const busy=(btn,txt)=>{if(!btn)return;if(!btn.dataset.label)btn.dataset.label=btn.textContent;btn.disabled=!!txt;btn.textContent=txt||btn.dataset.label;};
 live.trade=async(c,buy,v,tp)=>{const btn=$('button[type=submit]',tp),er=$('#terr',tp);er.textContent='';
+  let expect;
   try{const ai=await conn.getAccountInfo(c.curve,'confirmed');const cv=decodeCurve(ai.data);if(cv.graduated)throw new Error('This curve has already graduated');
-    const owner=pk(W.addr);let ixs,expect;
+    const owner=pk(W.addr);let ixs;
     if(buy){const lam=BigInt(Math.round(v*1e9));expect=quoteBuy(cv,lam);if(expect<=0n)throw new Error('Amount too small');
       ixs=[createAta(owner,owner,cv.mint),ixBuy(owner,cv.mint,lam,expect*98n/100n)];}
     else{const have=(W.raw&&W.raw[c.id])||0n;let tok=BigInt(Math.round(v*c.u));if(tok>have||Math.abs(v-(W.bal[c.id]||0))<1/c.u)tok=have;if(tok<=0n)throw new Error('Nothing to sell');
       expect=quoteSell(cv,tok);ixs=[ixSell(owner,cv.mint,tok,expect*98n/100n)];}
-    const sig=await send(ixs,[],s=>busy(btn,s));
-    toast(buy?`Bought ${big(Number(expect)/c.u)} ${c.ticker}`:`Sold for ${fmt(Number(expect)/1e9,4)} SOL`);
-    await refreshWallet();await pollCoin();if(A.cur===c&&!c.graduated)A.renderAct();
-    const n=$('#tp .note');if(n)n.insertAdjacentHTML('beforeend',` · last tx ${link(live.solTx(sig),short(sig,6,6))}`);}
-  catch(e){er.textContent=errMsg(e);busy(btn,null);}};
+    var sig=await send(ixs,[],s=>busy(btn,s));}
+  catch(e){er.textContent=errMsg(e);busy(btn,null);return;}
+  /* the trade landed; page refresh problems are reported as page errors, never as a failed trade */
+  toast(buy?`Bought ${big(Number(expect)/c.u)} ${c.ticker}`:`Sold for ${fmt(Number(expect)/1e9,4)} SOL`);
+  await refreshWallet().catch(e=>console.error(e));
+  try{await pollCoin();}catch(e){setTimeout(()=>{throw e;});}
+  if(A.cur===c&&!c.graduated)A.renderAct();
+  const n=$('#tp .note');if(n)n.insertAdjacentHTML('beforeend',` · last tx ${link(live.solTx(sig),short(sig,6,6))}`);};
 
 const trackHTML=steps=>steps.map(([a,b])=>`<li><span>${esc(a)}<span class="tx">${b||''}</span></span></li>`).join('');
 const setTrack=(ol,i,notes)=>{$$('li',ol).forEach((l,j)=>{l.className=j<i?'done':j===i?'act':'';if(notes&&notes[j]!=null)$('.tx',l).innerHTML=notes[j];});};
