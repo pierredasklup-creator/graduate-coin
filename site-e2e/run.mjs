@@ -17,8 +17,7 @@ import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
-import { webcrypto } from 'node:crypto';
+import { generateKeyPairSync } from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const env = (k, d) => process.env[k] || d;
@@ -31,14 +30,17 @@ const TICKER = 'BMOTH';
 fs.mkdirSync(OUT, { recursive: true });
 if (!PROGRAM_ID) throw new Error('PROGRAM_ID is required');
 
-// ---- the vendored web3 bundle, for a keypair and an airdrop ----
-const ctx = { TextEncoder, TextDecoder, crypto: webcrypto, console, Uint8Array, setTimeout, clearTimeout, fetch, URL, AbortController };
-ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(ROOT, 'vendor/solana-web3.min.js'), 'utf8'), ctx);
-const w3 = ctx.solanaWeb3;
-const user = w3.Keypair.generate();
-const conn = new w3.Connection(RPC, 'confirmed');
+// ---- a throwaway ed25519 keypair (Solana format: 32-byte seed + 32-byte public key) ----
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const b58 = bytes => { let n = BigInt('0x' + Buffer.from(bytes).toString('hex')), s = ''; while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; } for (const x of bytes) { if (x) break; s = '1' + s; } return s; };
+const jwk = generateKeyPairSync('ed25519').privateKey.export({ format: 'jwk' });
+const seed = Buffer.from(jwk.d, 'base64url'), pub = Buffer.from(jwk.x, 'base64url');
+const user = { secretKey: Uint8Array.from([...seed, ...pub]), address: b58(pub) };
+const rpc = async (method, params) => {
+  const r = await (await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
+  if (r.error) throw new Error(method + ': ' + JSON.stringify(r.error));
+  return r.result;
+};
 
 // ---- bitcoin / ord helpers ----
 const cli = (...a) => execFileSync('bitcoin-cli', ['-regtest', `-rpcuser=${env('BITCOIN_RPC_USER', 'graduate')}`, `-rpcpassword=${env('BITCOIN_RPC_PASSWORD', 'graduate')}`, ...a]).toString().trim();
@@ -115,9 +117,9 @@ const step = async (name, fn) => {
 let failed = false;
 try {
   // fund the test wallet
-  const sig = await conn.requestAirdrop(user.publicKey, 20e9);
-  await conn.confirmTransaction(sig, 'confirmed');
-  note(`Test wallet ${user.publicKey.toBase58()} funded with 20 SOL`);
+  await rpc('requestAirdrop', [user.address, 20e9]);
+  for (let i = 0; i < 60 && (await rpc('getBalance', [user.address, { commitment: 'confirmed' }])).value < 20e9; i++) await new Promise(r => setTimeout(r, 1000));
+  note(`Test wallet ${user.address} funded with 20 SOL`);
 
   await page.addInitScript(sk => {
     const S = Uint8Array.from(sk);
